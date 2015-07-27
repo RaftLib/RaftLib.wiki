@@ -74,3 +74,27 @@ main( int argc, char **argv )
    return( EXIT_SUCCESS );
 }
 ```
+
+Ok, lets take it line by line starting from main. Which is declared below
+```cpp
+int
+main( int argc, char **argv )
+{
+```.
+
+Moving on we get to our declarations and instantiations, where first we'll define a variable which determines how many numbers to sum. 
+```cpp
+ const auto count( 1000 );
+```
+
+Next we'll define some types.
+```cpp
+   /** define type for streams **/
+   using type_t = std::int64_t;
+   /** define random number generator types **/
+   using gen    = raft::random_variate< type_t, raft::sequential >;
+   /** this will be our worker 'sum' kernel **/
+   using sum    = Sum< type_t >;
+   /** make shorter name for print kernel **/
+   using p_out  = raft::print< type_t, '\n' >;
+```
