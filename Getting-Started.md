@@ -3,7 +3,7 @@ There's a nice intro into the history, and goals of RaftLib here: [raftlib page]
 
 Lets start with a simple example, not quite a hello world since well..that doesn't make too much sense in a multi-threaded streaming environment so we're going to look at a sum application which as the name suggests takes a potentially infinite stream of numbers, adds each pair and writes the output to an output stream.
 
-`cpp
+```cpp
 #include <cassert>
 #include <iostream>
 #include <cstdint>
@@ -73,4 +73,4 @@ main( int argc, char **argv )
    raft::map.exe();
    return( EXIT_SUCCESS );
 }
-`
+```
