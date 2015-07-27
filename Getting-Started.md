@@ -81,7 +81,7 @@ Ok, lets take it line by line starting from main. Which is declared below
 int
 main( int argc, char **argv )
 {
-```.
+```
 
 Moving on we get to our declarations and instantiations, where first we'll define a variable which determines how many numbers to sum. 
 ```cpp
