@@ -75,6 +75,7 @@ main( int argc, char **argv )
 }
 ```
 
+
 Ok, lets take it line by line starting from main. Which is declared below
 ```cpp
 int
@@ -98,3 +99,4 @@ Next we'll define some types.
    /** make shorter name for print kernel **/
    using p_out  = raft::print< type_t, '\n' >;
 ```
+
