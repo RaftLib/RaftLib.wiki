@@ -110,8 +110,8 @@ execution and blocking till completion).
 
 The code below shows a link statement to the global map.  There are 
 several versions of the link function, but the basic syntax is this
-map.link( [source kernel pointer], <source port name if more than one>, 
-[destination kernel pointer], <destination port name if more than one>).  
+map.link( [source kernel pointer], [source port name if more than one], 
+[destination kernel pointer], [destination port name if more than one]).  
 There are a few rules for connecting ports, the types must be convertible,
 and the all ports must be connected (both are verified by the runtime
 during the execution of the exe function).  The function below allocates
