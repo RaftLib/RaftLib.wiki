@@ -1,5 +1,5 @@
 # Welcome to the RaftLib wiki!
-There's a nice intro into the history, and goals of RaftLib here: [raftlib page](http://www.raftlib.io).  That's not what this page is for.....what you can find here are the instructions and background you need to actually use RaftLib.
+There's a nice intro into the history, and goals of RaftLib here: [raftlib page](http://www.raftlib.io).  That's not what this page is for.....what you can find here are the instructions and background you need to actually use RaftLib.  If after following this example you'd like more, there are more in /examples, /testsuite, /benchmarks.
 
 Lets start with a simple example, not quite a hello world since well..that doesn't make too much sense in a multi-threaded streaming environment so we're going to look at a sum application which as the name suggests takes a potentially infinite stream of numbers, adds each pair and writes the output to an output stream.
 
