@@ -34,20 +34,25 @@ In lieu, or addition to (perhaps), the Doxygen documentation. Lets go through th
 
 ```cpp
    /**
-    * allocate_range - returns a std::vector of references to 
-    * n items on the queue.  If for some reason the capacity
-    * of the queue is less than n or some other unspecified
-    * error occurs then the number allocated is returned in 
-    * n_ret. To release items to the queue, use push_range
-    * as opposed to the standard push.
+    * allocate_range - returns an "autorelease" object of 
+    * references to n items on the queue.  If for some reason 
+    * the capacity of the queue is less than n or some other 
+    * unspecified error occurs then the number allocated is 
+    * returned in n_ret. To release items to the queue, use 
+    * the send function.
     * @param   n - const std::size_t, # items to allocate
-    * @return  std::vector< std::reference_wrapper< T > >
+    * @return  autorelease object
     */
-   template < class T > 
-      autorelease_obj allocate_range( const std::size_t n )
+   template < class T > autorelease_obj allocate_range( const std::size_t n );
 ```
 ```cpp
-void deallocate()
+   /**
+    * deallocate - call if you've decided that you want to release
+    * the memory called via any of the above deallocate calls 
+    * without sending it to the downstream kernel. Fails silently
+    * if allocate wasn't called in the first place.
+    */
+   void deallocate();
 ```
 
 
@@ -58,46 +63,17 @@ void deallocate()
     * constructor and passes it to the FIFO along with the
     * signal which is guaranteed to be delivered at the 
     * same time as the object (if of course the receiving 
-    * object is responding to signals).
+    * object is responding to signals). There are specific
+    * templates for object types and fundamental types to
+    * optimize the logic for each (i.e. calling constructors
+    * vs. simply copy).
     * @param   item -  T&
     * @param   signal -  raft::signal, default raft::none
     */
-   template < class T,
-              typename std::enable_if< 
-                  std::is_pod< T >::value >::type* = nullptr > 
-   void push( const T &item, const raft::signal signal = raft::none )
-
-   /**
-    * push - function which takes an object of type T and a 
-    * signal, makes a copy of the object using the copy 
-    * constructor and passes it to the FIFO along with the
-    * signal which is guaranteed to be delivered at the 
-    * same time as the object (if of course the receiving 
-    * object is responding to signals).
-    * @param   item -  T&&
-    * @param   signal -  raft::signal, default raft::none
-    */
-   template < class T,
-              class ... Args,
-              typename std::enable_if< 
-               std::is_object< T >::value && !
-               std::is_fundamental< T >::value >::type* = nullptr > 
-   void push( const T &item, const raft::signal signal = raft::none )
-
-   /**
-    * push - function which takes an object of type T and a 
-    * signal, makes a copy of the object using the copy 
-    * constructor and passes it to the FIFO along with the
-    * signal which is guaranteed to be delivered at the 
-    * same time as the object (if of course the receiving 
-    * object is responding to signals).
-    * @param   item -  T&&
-    * @param   signal -  raft::signal, default raft::none
-    */
-   template < class T,
-              typename std::enable_if< 
-                  std::is_pod< T >::value >::type* = nullptr > 
-   void push( const T &&item, const raft::signal signal = raft::none )
+   template < class T, void push( const T &item, 
+                                  const raft::signal signal = raft::none )
+   template < class T, void push( const T &&item, 
+                                  const raft::signal signal = raft::none )
 ```
 
 
