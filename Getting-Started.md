@@ -19,16 +19,21 @@ template< typename T  > class Sum : public raft::kernel
 public:
    Sum() : raft::kernel()
    {
-      input.template addPort< T >( "a" );
-      input.template addPort< T >( "b" );
+      /** declare ports **/
+      input.template addPort< T >( "a", "b" );
       output.template addPort< T  >( "sum" );
    }
    
    virtual raft::kstatus run()
    {
-      auto &out( output[ "sum" ].template allocate< T >() );
-      out = raft::sum< T >( input[ "a" ], input[ "b" ] );
-      output[ "sum" ].send();
+      T a,b;
+      input[ "a" ].pop( a );
+      input[ "b" ].pop( b );
+      /** smart obj allocate directly on output port **/
+      auto out( output[ "sum" ].template allocate_s< T >() );
+      /** like an iterator, dereference the out to write to it **/
+      (*out) = a + b;
+      /** out will automatically release to the next kernel on scope exit **/
       return( raft::proceed );
    }
 
@@ -41,36 +46,33 @@ main( int argc, char **argv )
    const auto count( 1000 );
    /** define type for streams **/
    using type_t = std::int64_t;
-   /** define random number generator types **/
-   using gen    = raft::random_variate< type_t, raft::sequential >;
+   /** 
+    * random_variate is a threaded wrapper around the C++ random number gen **/
+   using gen = random_variate< std::default_random_engine,
+                               std::uniform_int_distribution,
+                               type_t >;
    /** this will be our worker 'sum' kernel **/
    using sum    = Sum< type_t >;
    /** make shorter name for print kernel **/
    using p_out  = raft::print< type_t, '\n' >;
 
-   /** link the kernels, explained in detail within text **/
-   auto linked_kernels( 
-      raft::map.link( raft::kernel::make< gen >( 1    /* min range */,
-                                                 100  /* max range */, 
-                                                 1    /* delta */,
-                                                 count ),
-                      raft::kernel::make< sum >(), "a" ) );
-
-   /** link other sum port to second random number generator **/
-   raft::map.link( 
-      raft::kernel::make< gen >( 1     /* min range */, 
-                                 100   /* max range */,
-                                 1     /* delta */, 
-                                 count ),
-      &linked_kernels.getDst(), "b"  );
-
-   /** link sum to print to see output **/
-   raft::map.link( 
-      &linked_kernels.getDst(), 
-      raft::kernel::make< p_out >() );
-   
-   /** execute map **/
-   raft::map.exe();
+   gen a( count ), b( count );
+   sum s;
+   print p;
+   raft::map m;
+   /** link the only output port of a to the "input_a" port of s **/
+   m += a >> s[ "input_a" ];
+   /** link the only output port of b to the "input_b" port of s **/
+   m += b >> s[ "input_b" ];
+   /** take the only output port of s and link it to the only input port of p **/
+   m += s >> p;
+   /** 
+    * NOTE: this will be going away soon, 
+    * to be called on scope exit, an explicit
+    * barrier call will enable integration with
+    * sequential code.
+    */
+   m.exe();
    return( EXIT_SUCCESS );
 }
 ```
@@ -93,7 +95,12 @@ Next we'll define some types.
    /** define type for streams **/
    using type_t = std::int64_t;
    /** define random number generator types **/
-   using gen    = raft::random_variate< type_t, raft::sequential >;
+   /** 
+    * random_variate is a threaded wrapper around the C++ random number 
+    */
+   using gen = random_variate< std::default_random_engine,
+                               std::uniform_int_distribution,
+                               type_t >;
    /** this will be our worker 'sum' kernel **/
    using sum    = Sum< type_t >;
    /** make shorter name for print kernel **/
@@ -102,107 +109,50 @@ Next we'll define some types.
 So the above code defines the types (c++11 style), which shorthand 
 the namespaces and types for the code below.
 
-RaftLib defines streams as links to a global map.  An advanced user can
+RaftLib defines streams as links within a <tt>raft::map</tt> object.  An 
+advanced user can
 define multiple maps (more on this later).  After the user defines the 
-map, it must be executed (with the exe function, future versions might 
+map, it must be executed (with the exe function, future versions will 
 execute on scope exit..but the exe will always be usable for immediate
 execution and blocking till completion).  
 
-The code below shows a link statement to the global map.  There are 
-several versions of the link function, but the basic syntax is this
-map.link( [source kernel pointer], [source port name if more than one], 
-[destination kernel pointer], [destination port name if more than one]).  
+The code below shows a link statement to the <tt>m</tt> map object.  
+```cpp
+m += a >> s[ "input_a" ];
+```
+There are several versions of the link function, but the basic syntax is this
+```cpp
+map_object += source_kernel >> destination_kernel;
+```
+if each source only has a single output and the destination only has a single
+input. Otherwise, the programmer can specify port names while linking as in
+```cpp
+map_object += source_kernel[ output port name ] >> destination_kernel [input port name ];
+```
+If either the source or destination only have a single port to connect to, then
+the name can be omitted for brevity. As a convenience the return object of the map
+add assign operation contains references to the first and last kernels linked, which
+can be accessed like
+```cpp
+auto ret( map_obj += source_kernel >> destination_kernel[ "y0" ] );
+//get source
+ret.getSrc()
+//get destination
+ret.getDst()
+//usage
+map_obj += another_source >> ret.getDst()[ "y1" ];
+```
+There are many more ways to link kernels that are described within the 
+[linking kernels](https://github.com/jonathan-beard/RaftLib/wiki/Linking-Kernels) section.
 There are a few rules for connecting ports, the types must be convertible,
-and the all ports must be connected (both are verified by the runtime
-during the execution of the exe function).  The function below allocates
-a random number generation kernel of type <i>gen</i> and connects it to
-the "a" port of the sum kernel.  The map takes ownership of any pointers
-passed to it, and should not be accessed by the user once given.  The 
-return from the kernel is important when connecting strings of kernels.
-which is covered next.
-```cpp
-   raft::map.link( raft::kernel::make< gen >( 1    /* min range */,
-                                              100  /* max range */, 
-                                              1    /* delta */,
-                                              count ),
-                   raft::kernel::make< sum >(), "a" );
-```
-So the full version of the above code looks like this (including the assignment
-of the return value from the link function).
-```cpp
-   auto linked_kernels( 
-      raft::map.link( raft::kernel::make< gen >( 1    /* min range */,
-                                                 100  /* max range */, 
-                                                 1    /* delta */,
-                                                 count ),
-                      raft::kernel::make< sum >(), "a" ) );
-```
+and the all ports must be connected before the graph is executed (both are verified by the runtime
+during the execution of the exe function).  
 
-The return struct is defined as such:
-```cpp
-/**
- * kernel_pair_t - struct to be returned by mapbase link functions,
- * in order to allow inline "new" construction of kernels that
- * might be re-used in multiple instances.
- */
-class kernel_pair_t
-{
-public:
-   kernel_pair_t( raft::kernel *a, raft::kernel *b ) : 
-                                           src( a ),
-                                           dst( b )
-   {
-   }
-
-   kernel_pair_t( const kernel_pair_t &other ) : src( other.src ),
-                                                 dst( other.dst )
-   {
-   }
-   
-   kernel_pair_t& operator == ( kernel_pair_t &&other )
-   {
-      src = other.src;
-      dst = other.dst;
-      return( *this );
-   }
-
-   raft::kernel& getSrc()
-   {
-      return( *src );
-   }
-
-   raft::kernel& getDst()
-   {
-      return( *dst );
-   }
-
-private:
-   raft::kernel *src = nullptr;
-   raft::kernel *dst = nullptr;
-};
-```
-
-So the above struct is returned, which restricts access a bit to the 
-raw kernel pointers which the map now owns.  The references of the
-pointers can be accessed by the <it>getSrc</it> and <it>getDst</it>
-functions which can be used in subsequent calls to link commands (quite
-useful you want to allocate the kernel within the link call and still
-have access to the pointer.  Future versions might extend smart pointer
-definitions to restrict access further, however this version will always
-be supported.  
-
-So once a map is fully linked (run-time exceptions will be thrown for 
+Once a map is fully linked (run-time exceptions will be thrown for 
 unconnected edges and type-mismatches), the map is executed.  Currently
 there are quite a few schedulers and thread handlers for research purposes,
 however the default is to launch a thread per user-space kernel and 
 execute.  The run-time will dynamically handle the rest, optimizing the 
 performance of the application as it executes.  The next few sections
-will cover the base libraries that are currently included in RaftLib,
-many of which make assembling performant parallel applications quite simple. 
-NOTE: although the current production version of RaftLib doesn't yet support
-distributed execution, future versions will (distributed networking support 
-is in the experimental private branch and will soon migrate to the development
-one).  Support will also soon be available for <i>libcontainer</i> to provide a 
-uniform file system view across heterogeneous resources for streaming applications
-(i.e., a user can define an app that expects multiple resources at each node and 
-those resources will be imported via container).  
+will cover extending the base kernel object, accessing data from within a 
+kernel, and the modalities to link kernels. 
