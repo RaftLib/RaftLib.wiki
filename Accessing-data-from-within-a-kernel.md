@@ -1,6 +1,7 @@
 ###How to use ports
 So you've built a compute kernel, how do you access information from the external environment? The answer lies in ports. Ports are implemented many different ways, the run-time handles that. If you want more info, go to (TODO, write advanced port info). The thing to remember is that you access data in a first in, first out manner. This means that all you, as a programmer, have to worry about is pulling data in from "input" ports and writing data to "output" ports. Once you write data it is gone to your kernel, and released to the downstream compute kernel. 
 
+//TODO, make this more readable....I just cut & paste from the header file
 In lieu, or addition to (perhaps), the Doxygen documentation. Lets go through the different ways that we can use to access data:
 
 ```cpp
