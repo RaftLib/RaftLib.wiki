@@ -6,5 +6,5 @@ This page is intentionally left sparse. The point of the wiki is not to bore you
 Contents:
 * [Getting started](https://github.com/jonathan-beard/RaftLib/wiki/Getting-Started)
 * Building kernels
-* Accessing data from within a kernel
+* [Accessing data from within a kernel](https://github.com/jonathan-beard/RaftLib/wiki/Accessing-data-from-within-a-kernel)
 * [Linking compute kernels](https://github.com/jonathan-beard/RaftLib/wiki/Linking-Kernels)
