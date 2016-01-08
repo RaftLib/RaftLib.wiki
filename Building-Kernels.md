@@ -49,3 +49,8 @@ There's another kernel type that can be extended that is designed for paralleliz
 ```cpp
 //TODO, finish this example
 ```
+
+###Enabling cloning and parallelization.
+
+First, you'll need to make a copy constructor for your kernel (class). Second, you'll need to add the CLONE() macro which inserts some C++ code within each compilation unit so your kernel can be cloned by the run-time without knowing specifically what the original arguments were, or even have specific type information about it. 
+
