@@ -44,13 +44,46 @@ public:
 };
 ```
 
-There's another kernel type that can be extended that is designed for parallelizing producers or consumers, i.e. if you have an output or input that doesn't care about ordering, then you can extend <tt>raft::parallel_k</tt> in order to let the scheduler know that it can add input ports at will, without disrupting the output flow of data, or the correctness of the application.
+There's another kernel type that can be extended that is designed for parallelizing producers or consumers, i.e. if you have an output or input that doesn't care about ordering, then you can extend <tt>raft::parallel_k</tt> in order to let the scheduler know that it can add input ports at will (dynamically), without disrupting the output flow of data, or the correctness of the application. Below is an example of extending the parallel_k class. This is one of the very cool things about the RaftLib framework, the graph isn't static. It is continually monitored, and performance improved while it executes. 
 
 ```cpp
-//TODO, finish this example
+#include <raft>
+
+class someclass : public raft::parallel_k
+{
+public:
+    someclass()
+    {
+       /** 
+        * initialize a single port, you'll only want to only add output or
+        * input ports, future versions will throw an exception for adding
+        * both. Using the addPortTo function will add a port to the 
+        * specified side, and set the name to be "0" for the first one.
+        * subsequent ports are named sequentially.
+        */
+       addPortTo< int >( output );
+    }
+    virtual ~someclass() = default;
+
+    virtual raft::kstatus run()
+    {
+       /** caveats same as the example above **/
+       /**
+        * NOTE: you'll want to use the ports using an iterator, the
+        * iterator locks the structure containing the ports so that
+        * the run-time can't add or delete ports while you're using
+        * them. Since we've declared this kernel to have only ports
+        * we need to iterate over the output structure
+        */
+       for( auto &port : output )
+       {
+          //do something with each port
+       }
+       return( raft::proceed );
+    }
+};
 ```
 
 ###Enabling cloning and parallelization.
 
-First, you'll need to make a copy constructor for your kernel (class). Second, you'll need to add the CLONE() macro which inserts some C++ code within each compilation unit so your kernel can be cloned by the run-time without knowing specifically what the original arguments were, or even have specific type information about it. 
-
+First, you'll need to make a copy constructor for your kernel (class). Second, you'll need to add the CLONE() macro which inserts some C++ code within each compilation unit so your kernel can be cloned by the run-time without knowing specifically what the original arguments were, or even have specific type information about it. The reason it is defined as a macro is that the specific C++ code needs to be placed within each calling compilation unit, not derived from any other class's virtual functions (the base class kernel.hpp defines a clone() function which if invoked will assert false and cause the program to exit). Currently that seems to be the only way to do this within C++ (although if you have a way, let me know).
