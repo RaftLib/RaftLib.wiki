@@ -14,8 +14,8 @@ In lieu, or addition to (perhaps), the Doxygen documentation. Lets go through th
     * using it, they can call the deallocate function.
     * @return  T&
     */
-   template < class T > T& allocate()
-   template < class T > T& allocate( Args&&... params )
+   template < class T > T& allocate();
+   template < class T > T& allocate( Args&&... params );
 ```
 
 ```cpp
@@ -28,8 +28,8 @@ In lieu, or addition to (perhaps), the Doxygen documentation. Lets go through th
     * one is for object types.
     * @return autorelease< T, allocatetype >
     */
-   template < class T > autorelease_obj allocate_s()
-   template < class T > autorelease_obj allocate_s( Args&&... params )
+   template < class T > autorelease_obj allocate_s();
+   template < class T > autorelease_obj allocate_s( Args&&... params );
 ```
 
 ```cpp
