@@ -104,8 +104,7 @@ In lieu, or addition to (perhaps), the Doxygen documentation. Lets go through th
     * @param   item - T&
     * @param   signal - raft::signal
     */
-   template< class T >
-   void pop( T &item, raft::signal *signal = nullptr )
+   template< class T > void pop( T &item, raft::signal *signal = nullptr )
 ```
 
 
@@ -121,9 +120,7 @@ In lieu, or addition to (perhaps), the Doxygen documentation. Lets go through th
     * @param   items    - std::vector< std::pair< T, raft::signal > >& 
     * @param   n_items  - std::size_t
     */
-   template< class T >
-   void pop_range( pop_range_t< T >  &items,
-                   const std::size_t n_items )
+   template< class T > void pop_range( pop_range_t< T >  &items, const std::size_t n_items )
 ```
 
 ```cpp
@@ -135,8 +132,7 @@ In lieu, or addition to (perhaps), the Doxygen documentation. Lets go through th
     * @param   signal - raft::signal, default: nullptr
     * @return T&
     */
-   template< class T >
-   T& peek( raft::signal *signal = nullptr )
+   template< class T > T& peek( raft::signal *signal = nullptr );
 ```
 
 
@@ -149,9 +145,7 @@ In lieu, or addition to (perhaps), the Doxygen documentation. Lets go through th
     * @ n - const std::size_t, number of items to peek
     * @return - std::vector< std::reference_wrapper< T > >
     */
-   template< class T >
-   auto  peek_range( const std::size_t n ) -> 
-      autorelease< T, peekrange >
+   template< class T > autorelease_obj  peek_range( const std::size_t n );
 ```
 
 
@@ -165,7 +159,7 @@ In lieu, or addition to (perhaps), the Doxygen documentation. Lets go through th
     * exact location. A call to recycle will release the memory,
     * or invalidate it.
     */
-   virtual void unpeek() = 0;
+   virtual void unpeek();
 ```
 
 ```cpp
@@ -181,14 +175,5 @@ In lieu, or addition to (perhaps), the Doxygen documentation. Lets go through th
     * never access it.
     * @param   range - const std::size_t
     */
-   template < class T,
-              typename std::enable_if< 
-                  std::is_pod< T >::value >::type* = nullptr >
-   void recycle( const T &t, const std::size_t range = 1 )
-
-   template < class T,
-              typename std::enable_if< 
-               std::is_object< T >::value && ! 
-               std::is_fundamental< T >::value >::type* = nullptr >
    void recycle( const T &t, const std::size_t range = 1 )
 ```
