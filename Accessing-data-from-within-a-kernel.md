@@ -86,6 +86,7 @@ There are many cases when you might need to transfer a C++ container to another 
                   const raft::signal signal = raft::none )
 ```
 
+Now theres the issue of getting data from the input side. The simplest (single copy) way involves passing a reference to the pop function. The user also has the option (as in fact they do with many of the functions) of passing a pointer to a signal element so that asynchronous signals might be received. With all the pop methods, once you call them, the memory is yours to do with as you please. No further action is needed. 
 
 ```cpp
    /**
@@ -97,8 +98,7 @@ There are many cases when you might need to transfer a C++ container to another 
     */
    template< class T > void pop( T &item, raft::signal *signal = nullptr )
 ```
-
-
+To pop a range of elements, the pop_range function returns <i>n</i> items from the input stream and places them in the std::vector that the user passes via a parameter. The user must pre-allocate the fifo to the correct size. As in std::vector x( size ). 
 ```cpp
    /**
     * pop_range - pops n_items from the buffer into the 
@@ -114,6 +114,8 @@ There are many cases when you might need to transfer a C++ container to another 
    template< class T > void pop_range( pop_range_t< T >  &items, const std::size_t n_items )
 ```
 
+When designing RaftLib, I knew I wanted a zero copy return as well. The only way to effectively do that is to provide a peek function. The only slight issue with a peek function, and a stream that automatically optimizes itself, si that the user must essentially "unpeek" the element before the queue can manage itself. The peek function call returns a reference to the head of the stream so that the user can operate on it. 
+
 ```cpp
    /**
     * peek - returns a reference to the head of the
@@ -126,6 +128,7 @@ There are many cases when you might need to transfer a C++ container to another 
    template< class T > T& peek( raft::signal *signal = nullptr );
 ```
 
+There is also a peek_range function which enables the user to access multiple items from the incoming stream while keeping them "valid" if they so choose. 
 
 ```cpp
    /**
@@ -139,6 +142,7 @@ There are many cases when you might need to transfer a C++ container to another 
    template< class T > autorelease_obj  peek_range( const std::size_t n );
 ```
 
+The unpeek call can be called after any of the peek functions if the user wishes to keep the memory in a valid state. This can be quite useful for maintaining state within the kernel. 
 
 ```cpp
    /**
@@ -152,6 +156,8 @@ There are many cases when you might need to transfer a C++ container to another 
     */
    virtual void unpeek();
 ```
+
+If you're done with the data on the input stream, either b/c you've peaked it and you're done or you want to skip specific elements, this is the way to do it. The function is quite low overhead for fundamental types, for objects, it will call the requisite destructor before releasing the memory.
 
 ```cpp
    /** 
