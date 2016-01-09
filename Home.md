@@ -9,3 +9,7 @@ Contents:
 * [Accessing data from within a kernel](https://github.com/jonathan-beard/RaftLib/wiki/Accessing-data-from-within-a-kernel)
 * [Linking compute kernels](https://github.com/jonathan-beard/RaftLib/wiki/Linking-Kernels)
 * Signaling
+* What streams are made of
+* Multi-node RaftLib
+* Partitioning
+* Hacking RaftLib
