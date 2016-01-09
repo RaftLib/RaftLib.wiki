@@ -40,7 +40,7 @@ m += source >> destination[ "input" ];
 m += source[ "output" ] >> destination[ "input" ];
 ```
 
-The current release doesn't yet support it, but you will soon be able to chain these further as in:
+You can also chain these further as in, just remember that the return type of the add assign operator is a struct with references to the source and last destination of this chain. Not always useful, but sometimes this return struct is invaluable. 
 ```cpp
 kernel middle;
 m += source >> middle >> destination;
