@@ -1,14 +1,15 @@
 ###How to use ports
 So you've built a compute kernel, how do you access information from the external environment? The answer lies in ports. Ports are implemented many different ways, the run-time handles that. If you want more info, go to (TODO, write advanced port info). The thing to remember is that you access data in a first in, first out manner. This means that all you, as a programmer, have to worry about is pulling data in from "input" ports and writing data to "output" ports. Once you write data it is gone to your kernel, and released to the downstream compute kernel. 
 
-//TODO, make this more readable....I just cut & paste from the header file
-In lieu, or addition to (perhaps), the Doxygen documentation. Lets go through the different ways that we can use to access data:
+There are two basic methods at play here, those that are zero copy and those that aren't. There's often a trade-off between the number of instructions required and the benefit gained from not moving data around. For things like fundamental types (or things that fit within a single cache line) the two copy methods are probably faster. Otherwise the single copy methods will be much more efficient. 
+
+The zero copy methods generally consist of allocates and sends. If you call allocate on an "object" type, the function will properly call the constructor to initialize any internal data members so that the returned memory is fully ready to use.
 
 ```cpp
    /**
     * allocate - returns a reference to a writeable 
     * member at the tail of the FIFO.  You must have 
-    * a subsequent call to send in order to release
+    * a subsequent call to send() in order to release
     * this object to the FIFO once it is written.
     * If the user needs to de-allocate the memory without
     * using it, they can call the deallocate function.
@@ -17,6 +18,7 @@ In lieu, or addition to (perhaps), the Doxygen documentation. Lets go through th
    template < class T > T& allocate();
    template < class T > T& allocate( Args&&... params );
 ```
+The <tt>allocate_s</tt> are slightly different. Instead of returning a reference to the allocated memory, these function return an object. To access the memory returned via the <tt>allocate_s</tt> call the user must de-refernence the object. The advantage of using this allocate function is brevity. As the object created exists the scope it exists in, it is released to the downstream port. 
 
 ```cpp
    /**
@@ -31,20 +33,8 @@ In lieu, or addition to (perhaps), the Doxygen documentation. Lets go through th
    template < class T > autorelease_obj allocate_s();
    template < class T > autorelease_obj allocate_s( Args&&... params );
 ```
+So what happens if you allocate memory that you don't end up using. Enter the deallocate function, it returns the memory to the free pool so that it can be used elsewhere. It is quite important that you call this function rather than holding on to the memory since the queue cannot be resized while a kernel has a "hold" on an allocation. 
 
-```cpp
-   /**
-    * allocate_range - returns an "autorelease" object of 
-    * references to n items on the queue.  If for some reason 
-    * the capacity of the queue is less than n or some other 
-    * unspecified error occurs then the number allocated is 
-    * returned in n_ret. To release items to the queue, use 
-    * the send function.
-    * @param   n - const std::size_t, # items to allocate
-    * @return  autorelease object
-    */
-   template < class T > autorelease_obj allocate_range( const std::size_t n );
-```
 ```cpp
    /**
     * deallocate - call if you've decided that you want to release
@@ -54,7 +44,7 @@ In lieu, or addition to (perhaps), the Doxygen documentation. Lets go through th
     */
    void deallocate();
 ```
-
+Now we're on to the non-zero copy functions. For small transfers, this is the way to go. With the push family of functions, a reference is pushed to the queue. Object types must have a copy constructor defined, fundamental types need no further action. 
 
 ```cpp
    /**
@@ -76,6 +66,7 @@ In lieu, or addition to (perhaps), the Doxygen documentation. Lets go through th
                                   const raft::signal signal = raft::none )
 ```
 
+There are many cases when you might need to transfer a C++ container to another kernel. To do so, you must transfer the items contained in it downstream. The way to do that is through the insert method which uses standard C++ iterator semantics. 
 
 ```cpp
    /**
