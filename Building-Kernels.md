@@ -87,3 +87,50 @@ public:
 ###Enabling cloning and parallelization.
 
 First, you'll need to make a copy constructor for your kernel (class). Second, you'll need to add the CLONE() macro which inserts some C++ code within each compilation unit so your kernel can be cloned by the run-time without knowing specifically what the original arguments were, or even have specific type information about it. The reason it is defined as a macro is that the specific C++ code needs to be placed within each calling compilation unit, not derived from any other class's virtual functions (the base class kernel.hpp defines a clone() function which if invoked will assert false and cause the program to exit). Currently that seems to be the only way to do this within C++ (although if you have a way, let me know).
+
+###Lambda compute kernels
+
+```cpp
+#include <raft>
+#include <raftio>
+
+#include <iostream>
+#include <cstdlib>
+#include <cstdint>
+#include <random>
+
+int
+main( int argc, char **argv )
+{
+    using type_t = std::int32_t;
+    using print  = raft::print< type_t, '\n' >;
+    using rnd    = raft::lambdak< type_t >;
+
+    /** instantiate a random number generator via lambda kernel **/
+    rnd lk( /** input ports     **/ 0, 
+            /** output ports    **/ 1, 
+            /** the kernel func **/
+        [&]( Port &input,
+             Port &output )
+        {
+            static std::default_random_engine generator;
+            static std::uniform_int_distribution< type_t > distribution(1,10);
+            static auto rand_func = std::bind( distribution,  generator ); 
+            static std::size_t gen_count( 0 );
+            if( gen_count++ < 10000 )
+            {
+               output[ "0" ].push( 
+                  rand_func(),
+                  raft::none );
+               return( raft::proceed );
+            }
+            return( raft::stop );
+        } );
+
+    print p;
+    raft::map m;
+    m += lk >> p;
+    m.exe();
+    return( EXIT_SUCCESS );
+}
+```
