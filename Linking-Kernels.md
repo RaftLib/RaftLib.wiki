@@ -78,6 +78,17 @@ kernel reader, writer, a,b,c;
 ```
 I've added parenthesis around these for clarity, however you don't have to. The <tt>a->b->c</tt> chain can be duplicated at will by the run-time, and linked to match the number of input ports and output ports available on the <tt>reader</tt> and <tt>writer</tt> ports. Of course, will all these methods, an exception will be thrown if the number of ports on (using the example as a reference) the <tt>reader</tt> and <tt>writer</tt> don't match or if there are any types that are incompatible. 
 
+You can also do orderings like this:
+```cpp
+/** fake names used for brevity **/
+randgen gaussian;
+kernel  stoch_function /** 8 input ports **/;
+kernel  print;
+//make 8 of gaussian, link then to stoc_function, stream to print
+raft::map += gaussian >= stoch_function >> print;
+```
+You can even go the other direction with 1-N. I've not yet implemented nested split/joins (still might,not). I'm debating the ability for people to read such constructs....might make debugging a bit more difficult. Then again, could make some codes far shorter. 
+
 NOTE: the raft::order::out currently doesn't work for the stream operator syntax, but will shortly. In the interim the old long form syntax does work. I'll update the docs when this is fixed. 
 
 This process is also rather manual (well, at least compared to the run-time parallelization that is available). There is a <tt>raft::order::out</tt> ordering keyword which tells the run-time that the order doesn't matter for this particular link, here's a more concrete example:
