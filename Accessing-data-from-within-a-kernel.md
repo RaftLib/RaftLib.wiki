@@ -157,20 +157,26 @@ The unpeek call can be called after any of the peek functions if the user wishes
    virtual void unpeek();
 ```
 
-If you're done with the data on the input stream, either b/c you've peaked it and you're done or you want to skip specific elements, this is the way to do it. The function is quite low overhead for fundamental types, for objects, it will call the requisite destructor before releasing the memory.
+If you're done with the data on the input stream, either b/c you've peaked it and you're done or you want to skip specific elements, this is the way to do it. The function is quite low overhead for fundamental types, for objects, it will call the requisite destructor (if the element wasn't pushed to the output queue) before releasing the memory. If you've made a push call to an output port using a reference from a peek call from the input port then you can still use this function safely. The memory will be returned to the input queue and transferred to the output queue.
 
 ```cpp
    /** 
     * recycle - so you want to ignore some items from the
-    * input stream without ever even looking at them, then
-    * this is the function for you. It is also used with the
+    * input stream without ever even looking at them?
+    * This is the function for you. It is also used with the
     * peek call in order to invalidate or free memory to the
     * queue so that the next peek or pop operation will see a
-    * a different location. 
-    * @param   t - refernce to object or type of object to be 
-    * recycled, can be null or invalid since this function will
-    * never access it.
+    * a different location. This function should always be called
+    * just in case you don't use the item again. If you've pushed
+    * items from a peek call, the recycle call will be ignored
+    * so that the same memory allocation can be used down stream
+    * (NOTE: this is only for object types, for primitive types or
+    * items less than or equal to a single cache line in size then
+    * then the item is simply copied, as in by value to the down
+    * stream queue). Bottom line, if you want to remove items and
+    * ignore the item from the input queue in the most efficient way, 
+    * use this function, it's totally safe.
     * @param   range - const std::size_t
     */
-   void recycle( const T &t, const std::size_t range = 1 )
+   void recycle( const std::size_t range = 1 )
 ```
