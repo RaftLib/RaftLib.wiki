@@ -33,7 +33,15 @@ Which seems simple enough. Lets break down what needs to happen:
   * match <tt>\<=</tt> and <tt>\>=</tt> operators within the graph
   * duplicate the right compute kernels, along with all associated data structures
   * connect ports to the correct compute kernels to match (e.g., in the above example the RaftLib runtime would duplicate the gaussian kernel eight times and connect it to the stoch\_function's input ports).
-* To enable use of the <tt>raft::order::out</tt> stream modifier we need yet more infrastructure to:
-  * detect single entry, single exit (SESE) regions bounded by <tt>raft::order::out</tt> (the exception being a single <tt>raft::order::out</tt> in which case the solution is rather trivial). 
+* To enable use of the <tt>raft::order::out</tt> stream modifier as in the following example,
+  ```cpp
+  kernel a,b,c;
+  raft::map m;
+  m += a >> raft::order::out >> b;
+  m += b >> raft::order::out >> c;
+  m.exe();
+  ```
+  we need yet more infrastructure to:
+  * detect single entry, single exit (SESE) regions bounded by <tt>raft::order::out</tt> (the exception being a single <tt>raft::order::out</tt> in which case the solution is rather trivial).
   * in addition to kernel duplication, we need the ability to add input/output ports on the compute kernels bounding the SESE regions (e.g., we duplicate the kernels within the SESE region, link them together in the same order as the programmer specified topology, then need to add output/input ports onto the existing topology). 
   * This happens at run-time, and potentially throughout the lifetime of the application so we also need to add to the specification locking/exclusion for the time-frame that the run-time is adding in compute kernels so that the new compute kernel section isn't used until it's read. 
