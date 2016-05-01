@@ -4,7 +4,7 @@ should be abstracted away. Lets concentrate on figuring out how to make
 the run-time handle everything that it has knowledge of, and enable the
 programmer to focus on building algorithms.
 
-###Twenty Thousand Foot View
+###Layout of Requirements
 At it's core, we're enabling connecting compute kernels with C++ streaming
 operators, so we want something like this:
 ```cpp
