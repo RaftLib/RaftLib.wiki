@@ -4,6 +4,30 @@ should be abstracted away. Lets concentrate on figuring out how to make
 the run-time handle everything that it has knowledge of, and enable the
 programmer to focus on building algorithms.
 
+###Notes
+This is a more technical description starting, as the title suggests, 
+from a high level and extending to a low level. I'd like this page to 
+begin linking to the lower levels of description so that programmers
+wishing to hack on RaftLib, can simply go from the high level, directly
+to the parts they're interested in. 
+
+###Hacking Rules
+I'll take requests, pull requests, etc. from any source. The original code is 
+mostly 3 spaces per tab, I've since moved on to 4 and am slowly migrating the 
+code. I prefer coding to the latest standard. As of right now C code is <em>c99</em>
+and C++ is <em>c++14</em>. A few notes on syntax:
+* If you have an if statement, put a curly brace after it as in
+
+  ```cpp
+  if( condition )
+  {
+      //do something
+  }
+  ```
+  I won't accept code with bare conditionals. It's far too easy to miss something. 
+* If you have long template conditionals for [SFINAE](https://en.wikipedia.org/wiki/Substitution_failure_is_not_an_error) 
+  pull them out of the template function for which they are intended to be used as in this [example]     (http://www.jonathanbeard.io/blog/2016/04/01/template-type-sizing.html) so that test cases may be used separate
+from the function to test the logic of both the conditional and the function itself.
 ###Requirements Description (feel free to add more)
 At it's core, we're enabling connecting compute kernels with C++ streaming
 operators, so we want something like this:
@@ -52,4 +76,3 @@ Which seems simple enough. Lets break down what needs to happen:
 * We also can't forget that we need a way for the user to interact with the runtime. Experience suggests
 that the best way for this to happen is through standard FIFO commands.
 * Lastly, to remain relevant, RaftLib must remain compatible with the C++ stdlib and most of the Boost libraries. 
-
