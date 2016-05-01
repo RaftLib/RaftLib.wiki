@@ -33,7 +33,7 @@ Which seems simple enough. Lets break down what needs to happen:
   * match <tt>\<=</tt> and <tt>\>=</tt> operators within the graph
   * duplicate the right compute kernels, along with all associated data structures
   * connect ports to the correct compute kernels to match (e.g., in the above example the RaftLib runtime would duplicate the gaussian kernel eight times and connect it to the stoch\_function's input ports).
-* To enable use of the <tt>raft::order::out</tt> stream modifier as in the following example,
+* To enable use of the <tt>raft::order::out</tt> stream modifier as in the following example:
   ```cpp
   kernel a,b,c;
   raft::map m;
