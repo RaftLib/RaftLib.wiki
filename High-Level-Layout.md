@@ -21,13 +21,13 @@ Which seems simple enough. Lets break down what needs to happen:
    * decide where to run (which type of processor, which processor, and even which node)
    * once the compute resource is chosen, and mapping decided, there needs to be something that allocates the right type of memory.
 * To enable broadcasting and reduce syntax as in:
-```cpp
-/** fake names used for brevity **/
-randgen gaussian;
-kernel  stoch_function /** 8 input ports **/;
-kernel  print;
-//make 8 of gaussian, link then to stoc_function, stream to print
-raft::map += gaussian >= stoch_function >> print;
-```
+  ```cpp
+  /** fake names used for brevity **/
+  randgen gaussian;
+  kernel  stoch_function /** 8 input ports **/;
+  kernel  print;
+  //make 8 of gaussian, link then to stoc_function, stream to print
+  raft::map += gaussian >= stoch_function >> print;
+  ```
 
 * A func
