@@ -21,6 +21,7 @@ Which seems simple enough. Lets break down what needs to happen:
    * decide where to run (which type of processor, which processor, and even which node)
    * once the compute resource is chosen, and mapping decided, there needs to be something that allocates the right type of memory.
 * To enable broadcasting and reduce syntax as in:
+
   ```cpp
   /** fake names used for brevity **/
   randgen gaussian;
@@ -29,6 +30,7 @@ Which seems simple enough. Lets break down what needs to happen:
   //make 8 of gaussian, link then to stoc_function, stream to print
   raft::map += gaussian >= stoch_function >> print;
   ```
+
   we must have a function that traverses the graph to:
   * match <tt>\<=</tt> and <tt>\>=</tt> operators within the graph
   * duplicate the right compute kernels, along with all associated data structures
