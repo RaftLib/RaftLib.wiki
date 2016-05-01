@@ -13,3 +13,6 @@ Contents:
 * Multi-node RaftLib
 * Partitioning
 * Hacking RaftLib
+  * High Level Layout
+  * Mid Level View
+  * Low Level
