@@ -28,6 +28,13 @@ and C++ is <em>c++14</em>. A few notes on syntax:
 * If you have long template conditionals for [SFINAE](https://en.wikipedia.org/wiki/Substitution_failure_is_not_an_error) 
   pull them out of the template function for which they are intended to be used as in this [example]     (http://www.jonathanbeard.io/blog/2016/04/01/template-type-sizing.html) so that test cases may be used separate
 from the function to test the logic of both the conditional and the function itself.
+* If you're using std integer types, use the C++ version as in <tt>std::uint8_t</tt>. This also goes for most of the
+other C++ versions of older C headers.
+* It is inevitable that we write some non-portable code (as evidenced by the fun I'm having with porting to Windows),
+I totally understand. If you do, however, make sure you have conditional compilation rules so that people on 
+other platforms won't be surprised when their apps stop working.
+* CI. If you have build conditions not covered under the current Travis CI yaml file, add them. 
+
 ###Requirements Description (feel free to add more)
 At it's core, we're enabling connecting compute kernels with C++ streaming
 operators, so we want something like this:
