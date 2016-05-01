@@ -14,5 +14,4 @@ Contents:
 * Partitioning
 * Hacking RaftLib
   * [High Level Layout](https://github.com/jonathan-beard/RaftLib/wiki/High-Level-Layout)
-  * Mid Level View
-  * Low Level
+  * Stream operator overloads
