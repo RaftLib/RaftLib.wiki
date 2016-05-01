@@ -13,6 +13,6 @@ Contents:
 * Multi-node RaftLib
 * Partitioning
 * Hacking RaftLib
-  * High Level Layout
+  * [High Level Layout](https://github.com/jonathan-beard/RaftLib/wiki/High-Level-Layout)
   * Mid Level View
   * Low Level
