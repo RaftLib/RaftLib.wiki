@@ -2,13 +2,13 @@ This isn't hugely exciting, however it is quite critical if you want
 to modify the current syntax to figure out where the overloads are, 
 how they're organized and what each does.
 
-Within the <em>mapbase.hpp</em> there is a <tt>link</tt> function with multiple
+Within the [mapbase.hpp](https://github.com/jonathan-beard/RaftLib/blob/master/raftinc/mapbase.hpp) there is a <tt>link</tt> function with multiple
 linking options. Each of these takes a source and destination kernel
 along with a src or destination port or both. If no ports are given,
 then the source is assumed to have a single output and destination 
 
 The overloads themselves rely on these <tt>link</tt> functions. The
-overloads are located in the <em>kpair.hpp</em> and <em>kpair.cpp</em>
+overloads are located in the [kpair.hpp](https://github.com/jonathan-beard/RaftLib/blob/master/raftinc/kpair.hpp) and [kpair.cpp](https://github.com/jonathan-beard/RaftLib/blob/master/src/kpair.cpp)
 files. 
 
 These definitions include the following:
