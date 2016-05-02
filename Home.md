@@ -14,7 +14,7 @@ This page is intentionally left sparse. The point of the wiki is not to bore you
 ##Run-time Hacker Level
   * [High Level Layout](https://github.com/jonathan-beard/RaftLib/wiki/High-Level-Layout)
   * [Stream Operators](https://github.com/jonathan-beard/RaftLib/wiki/Stream-Operators)
-  * Exe Function
+  * [Exe() Function](https://github.com/jonathan-beard/RaftLib/wiki/Exe()-Function)
   * Memory, it's what streams are made of
   * Buffer Sizing
   * Partitioning
