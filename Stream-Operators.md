@@ -57,3 +57,7 @@ operators where kernels must be duplicated. The details of the
 implementations will be covered in detail within their respective
 sections.
 
+Once each kernel is linked, nothing else is done until the <tt>exe()</tt>
+function is where the rest of the work happens. The implications of this
+is that allocations are lazy. There is nothing "real" to connect any of 
+these compute kernels, i.e., no communication media yet. 
