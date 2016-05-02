@@ -20,8 +20,17 @@ Starting at the entrance to the function, it:
 that this map may schedule them.
 *  The map is checked for connectivity using functions found in [graphtools.hpp](https://github.com/jonathan-beard/RaftLib/blob/master/raftinc/graphtools.hpp) to performa a search through the graph for unconnected edges
 (remember, we've already done a type check at link time).
-*  Next, the allocator is instantiated and invoked on it's own thread. The time of thread termination
+*  The partitioner is run (TODO, currently in the scheduler) to decide where to run and how to run each
+compute kernel within the system.
+*  Next, the allocator is instantiated and invoked on its own thread. The time of thread termination
 is really up to the actual allocator. The main reason to have this is to dynamically monitor the health
 of the allocations throughout the system. The least the allocator must do, is traverse the graph and
-allocate memory for the compute kernel edges. 
-* 
+allocate memory for the compute kernel edges.
+* The scheduler is then run on its own thread which, kicks off the computation for each compute kernel. It can
+monitor the performance health of the system and attempt to optimize the mapping/scheduling. Think of the first
+partitioning as a best effort, this is a low communications overhead fine tuning.
+* The parallelism monitor is again, run on its own thread. This thread is intended to monitor the 
+number of parallelizable compute kernels in the system (i.e., when more compute resources are available,
+the graph can be expanded to take advantage of them). In the future, multi-node systems could potentially
+have QoS features as well.
+
