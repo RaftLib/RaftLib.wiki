@@ -49,4 +49,11 @@ explanatory.
 Each of these overloads builds a linked list of the stream
 from left to right (essentially source to sink). This stream
 is actually processed once the assignment equals operator
-of the <em>raft::map</em> object is called.
+of the <em>raft::map</em> object is called from left to 
+right. The place where that processing occurs is in the [map.hpp](https://github.com/jonathan-beard/RaftLib/blob/master/raftinc/map.hpp) file. The actual
+implementation is of course in the corresponding [map.cpp](https://github.com/jonathan-beard/RaftLib/blob/master/src/map.cpp) file. The only non-trivial
+part to implement is the broadcast <tt>\<=</tt> and join <tt>\>=</tt>
+operators where kernels must be duplicated. The details of the
+implementations will be covered in detail within their respective
+sections.
+
