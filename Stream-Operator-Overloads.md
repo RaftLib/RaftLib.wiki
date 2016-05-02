@@ -46,3 +46,7 @@ input stream on the left side of a kernel or on the
 right hand side. The other operators are relative self
 explanatory.
 
+Each of these overloads builds a linked list of the stream
+from left to right (essentially source to sink). This stream
+is actually processed once the assignment equals operator
+of the <em>raft::map</em> object is called.
