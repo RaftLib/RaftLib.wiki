@@ -17,6 +17,7 @@ Before we go over linking, it must be said that it is assumed that each link has
  * port and destination has only a single
  * input port, otherwise an exception will
  * be thrown. 
+ */
 m += source >> destination;
 
 /**
