@@ -29,7 +29,9 @@ The runtime decides first where to run the kernels a & b, then decides what type
 
 At the core of the ability to re-allocate buffers between compute kernels, is an efficient lock free mechanism to do so. The current solution is initiated through the dynamic allocator thread, however it is mediated through several intervening layers to maintain type agnosticism. Basically the top layer of RaftLib (the user facing layer) knows about types. The underlying run-time itself only cares about bytes. This makes developing on one end or the other rather easy. This also means that re-allocating is a bit tricky. Mediating the re-allocation and orchestrating the handoff between producer, consumer, and allocator is they [data manager](https://github.com/RaftLib/RaftLib/blob/master/raftinc/datamanager.tcc) class which is the wrapper for each buffer object within every port. 
 
-**TODO, finish thought**
+**TODO, finish thought, deep dive on dynamic allocation method and how the in-place allocations work for SHM**
+
+**TODO, go into need to re-integrate NUMA move in more generic manner so that it'll work with QThreads and the simple thread system**
 
 With the state contained entirely inside a single compute kernel and the edge links generic, the runtime is very free to optimize the application as it sees fit. This includes distributed computation as well. The next phase in RaftLib evolution is re-building the distributed infrastructure to something that is production ready. This means handling several edge cases:
 * cloning file systems (we'll handle this through LXC and fuse on Linux and through OS X's sandbox groups)
@@ -37,4 +39,4 @@ With the state contained entirely inside a single compute kernel and the edge li
 * Preserving locality based computation (i.e., computation that is tied to specific local resources like sensor input) will be handled by forcing directives (see issues page) to inform the run-time that these constraints exist. 
 * Launching jobs remotely, with the correct byte ordering and the correct code to run. There are two solutions to this problem, fat binaries and on-demand compilation. They both have their places, but right now we're leaning towards on-demand compilation. For long running distributed jobs, the initial compilation hit is small compared the the performance gains of compiling native, optimized code.
 
-TODO, finish thoughts 
+TODO, finish thoughts...
