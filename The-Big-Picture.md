@@ -3,6 +3,7 @@ The Raft Library is built to bring together systems programming techniques and a
 The Raft parallel runtime system begins by dividing compute into stateful classes called "kernels." Each kernel should contain all the state that is needed for computation. To do this we need a class or struct along with a function that can be called over and over. The best model for this at the time was Java's _runable_ or _callable_ objects. The C++ framework provides virtual functions which we can use to emulate this behavior (everything is virtual in Java right :) ). Some might say that virtual functions are slow. The answer to this, is another question. Slower than what? There's a nice Stack Overflow article ([link](http://stackoverflow.com/questions/113830/performance-penalty-for-working-with-interfaces-in-c)) which provides some details. Basically as long as you put more than a few ops inside the virtual function then the overhead is minimal. Calling the function many times reduces the overhead even further (i.e., calling on a nice warm cache is always better than calling on a cold one). Each of these compute kernels can run in parallel, either on a separate thread or in a thread pool (currently provided by [Sandia National Lab's QThreads Project](https://github.com/Qthreads/qthreads)). One issue with concurrent kernels and C++ is that the user could potentially still inject state through global variables or references into the kernel. I hope to fix this issue with language extension proposals, but have yet to have time ([see my rant on CPPNow about a pure keyword](http://cppcast.com/2016/03/jonathan-beard/)). 
 
 The next issue is to provide a simple means of allocating and synchronizing memory. One of the biggest issues for parallel program developers is where to allocate memory, how to allocate it (shared memory, stack, heap, etc.) and then how to synchronize it between other threads. There are many heavyweight solutions (mutex, semaphore, spinlock, etc.) and a few lighter weight ones (_mwait_). There are also atomic variables (which are often implemented with the same types of mechanisms used in locks). Most programmers that write applications have only a cursory idea of what these constructs do, and employ them badly (my favorite example is the fluidanimate application in Parsec, see the lock around the reduce with a single floating point accumulate [file link](https://github.com/bamos/parsec-benchmark/blob/master/pkgs/apps/fluidanimate/src/pthreads.cpp) around line 733
+
 ```cpp
 if( border[ index ] )
 {
@@ -11,15 +12,18 @@ if( border[ index ] )
    pthread_mutex_unlock(&mutex[index][ipar % MUTEXES_PER_CELL]);
 }
 ```
+
 an experienced developer would likely have written this much differently by breaking the reduce into larger chunks). The Raft library tries to nudge the programmer into embracing lock free programming, where this accumulate would be expressed as a streaming reduction which implicitly chunks the join operation. 
 
 The Raft library handles the allocates for the programmer based on a port interface. When the programmer specifies a kernel connection:
+
 ```cpp
 raft::map m;
 raft::kernel a,b;
 m += a[ "y0" ] >> b[ "x0" ];
 m.exe();
 ```
+
 The runtime decides first where to run the kernels a & b, then decides what type of memory to allocate. An initial guess is made as to the allocation size (see various [allocate](https://github.com/RaftLib/RaftLib/blob/master/raftinc/allocate.hpp) functions, from the [standard allocate](https://github.com/RaftLib/RaftLib/blob/master/raftinc/stdalloc.hpp) which is a fixed allocate to the slightly more advanced [dynamic allocator](https://github.com/RaftLib/RaftLib/blob/master/raftinc/dynalloc.hpp)). Along the way there are many heuristics that guide the buffer reallocator to size the buffers up and down as needed to maximize throughput through the overall application. Too large of buffers increases latency and increases the stress on the hardware (TLB, paging system, etc.). Too small of buffers and performance of up-stream kernels is stifled when [bursty behavior](http://www.jonathanbeard.io/blog/2016/09/04/managing-parallelism.html) causes compute kernels to block and stall. Current RaftLib main-line uses a branch and bound solution, however there is also a support vector machine guided approach that uses the built-in online instrumentation. 
 
 With the state contained entirely inside a single compute kernel and the edge links generic, the runtime is very free to optimize the application as it sees fit. This includes distributed computation as well. The next phase in RaftLib evolution is re-building the distributed infrastructure to something that is production ready. This means handling several edge cases:
