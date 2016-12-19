@@ -64,9 +64,13 @@ a >= b
 ```cpp
 a <= raft::kset( b, c ) >= d
 ```
+***
+## Out-of-Order Stream Modifier 
 ```cpp
 a >> raft::order::out >> b;
 ```
+***
+## Out-of-Order Stream Modifier Chain
 ```cpp
 a >> raft::order::out >> b >> raft::order::out >>  c
 ```
