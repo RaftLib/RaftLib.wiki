@@ -41,3 +41,10 @@ a >> raft::order::out >> b;
 ```cpp
 a >> raft::order::out >> b >> raft::order::out >>  c
 ```
+
+Note: the case below is but one way to set the type of process...you can 
+set the virtual memory space or the other details...TODO, add in the 
+enum specifies as well and the template requirements. 
+```cpp
+a >> raft::parallel< vm_isolate, process >::value >> b
+```
