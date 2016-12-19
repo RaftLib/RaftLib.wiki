@@ -21,12 +21,11 @@ expected and pre-post conditions are given.
 ```cpp
 a >> b
 ```
-This operator links two compute kernels. 
+This operator links two compute kernels. **a** and **b** can operate synchronously, asynchronously, or any combination thereof. 
 
 **Conditions:** 
 * **a** and **b** extend _raft::kernel_ or one of its sub-classes. 
-* **a** is assumed to have a single output port. **b** is assumed to have a single input port. If either breaks this condition than an exception of **AmbiguousPortAssignmentException**. 
-
+* **a** is assumed to have a single output port. **b** is assumed to have a single input port. If either breaks this condition than an exception of **AmbiguousPortAssignmentException**.
 
 ***
 
