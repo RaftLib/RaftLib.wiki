@@ -60,6 +60,7 @@ a <= b
 a >= b 
 ```
 ***
+## Static Split-Join to Kernel Set
 ```cpp
 a <= raft::kset( b, c ) >= d
 ```
