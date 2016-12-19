@@ -1,1 +1,43 @@
-TODO, Write Me
+Still really rough, start by just filling in operators that will exist or do currently exist and what they should do. Will add descriptions and formal specs shortly. Starting with the C++ section. 
+
+## C++
+We'll assume that the left hand side that isn't always shown, contains a map operator like this:
+```cpp
+raft::map m;
+m += /** something that returns a kpair or compatible struct for the map to consume **/
+```
+the map operator takes in a pair of kernels which can be a linked list internally 
+that is a list of compatible compute kernels strung together with one of the 
+operators that we list below. 
+
+All the compute kernel link operators listed below will use compute kernels **a**, **b**, and **c**
+as examples without instantiating them. The specific operations, along with functionality 
+expected and pre-post conditions are given. 
+
+```cpp
+a >> b
+```
+```cpp
+a >> b >> c
+```
+```cpp
+a[ "out" ] >> b[ "in" ]
+```
+```cpp
+a[ "out" ] >> b[ "in" ][ "out" ] >> c[ "in" ]
+```
+```cpp
+a[ "out" ] >> b[ "in" ]
+```
+```cpp
+a <= b >= c
+```
+```cpp
+a <= raft::kset( b, c ) >= d
+```
+```cpp
+a >> raft::order::out >> b;
+```
+```cpp
+a >> raft::order::out >> b >> raft::order::out >>  c
+```
