@@ -28,23 +28,38 @@ This operator links two compute kernels. **a** and **b** can operate synchronous
 * **a** is assumed to have a single output port. **b** is assumed to have a single input port. If either breaks this condition than an exception of **AmbiguousPortAssignmentException**.
 
 ***
-
+## Chain Link Operator
 
 ```cpp
 a >> b >> c
 ```
+
+***
+## Named Port Link Operator
 ```cpp
 a[ "out" ] >> b[ "in" ]
 ```
+***
+## Dual Named Link Operator Chain
 ```cpp
 a[ "out" ] >> b[ "in" ][ "out" ] >> c[ "in" ]
 ```
-```cpp
-a[ "out" ] >> b[ "in" ]
-```
+***
+## Static Split-Join Operator
 ```cpp
 a <= b >= c
 ```
+***
+## Static Split/Fork Operator
+```cpp
+a <= b 
+```
+***
+## Static Join/Reduce Operator
+```cpp
+a >= b 
+```
+***
 ```cpp
 a <= raft::kset( b, c ) >= d
 ```
