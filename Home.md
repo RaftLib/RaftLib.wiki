@@ -21,3 +21,7 @@ This page is intentionally left sparse. The point of the wiki is not to bore you
   * Mapping
 
 ## Specs
+ * [Execution Model]
+ * [Memory Model]
+ * [Kernel Spec]
+ * [Kernel Linkage Modifiers](https://github.com/RaftLib/RaftLib/wiki/Kernel-Linkage-Modifiers)
