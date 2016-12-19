@@ -6,17 +6,29 @@ We'll assume that the left hand side that isn't always shown, contains a map ope
 raft::map m;
 m += /** something that returns a kpair or compatible struct for the map to consume **/
 ```
-the map operator takes in a pair of kernels which can be a linked list internally 
+the map operator takes in a pair of kernels (kpair) which can be a linked list internally 
 that is a list of compatible compute kernels strung together with one of the 
-operators that we list below. 
+operators that we list below. All compute kernels are of course expected to be able to 
+be executed independently, and all state must be passed into the kernel either by value 
+or the kernel must have enough knowledge within its constructor to make a copy (RaftLib
+kernels must contain all the state, see kernel interface spec). 
 
 All the compute kernel link operators listed below will use compute kernels **a**, **b**, and **c**
 as examples without instantiating them. The specific operations, along with functionality 
-expected and pre-post conditions are given. 
-
+expected and pre-post conditions are given.
+***
+## Basic Link Operator
 ```cpp
 a >> b
 ```
+This operator links two compute kernels. 
+**Conditions:** 
+* **a** is assumed to have a single output port. **b** is assumed to have a single input port. If either breaks this condition than an exception of **AmbiguousPortAssignmentException**. 
+
+
+***
+
+
 ```cpp
 a >> b >> c
 ```
