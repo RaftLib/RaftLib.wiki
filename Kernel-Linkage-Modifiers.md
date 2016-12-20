@@ -26,7 +26,8 @@ This operator links two compute kernels. **a** and **b** can operate synchronous
 **Conditions:** 
 * **a** and **b** extend _raft::kernel_ or one of its sub-classes. 
 * **a** is assumed to have a single output port. **b** is assumed to have a single input port. If either breaks this condition than an exception of **AmbiguousPortAssignmentException**.
-* **a** and **b** are assumed to have compatible types on all linked ports (see previous condition).
+* **a** and **b** are assumed to have compatible types on all linked ports (see previous condition), otherwise
+a **PortTypeMismatchException** is thrown.
 
 ***
 ## Chain Link Operator
@@ -34,16 +35,26 @@ This operator links two compute kernels. **a** and **b** can operate synchronous
 a >> b >> c
 ```
 The basic link operator can be extended to _N_ kernels in a chain, provided they meet some conditions (listed below). The overall chain returns a _kpair_ object which is then fed to the _raft::map_ container object.
+
 **Conditions:** 
 * **a**, **b**, and **c** extend _raft::kernel_ or one of its sub-classes. 
 * **a** is assumed to have a single output port (note, no condition is placed on its input port). **b** is assumed to have a single input and output port. **c** is assumed to have a single input port (note, no condition is placed on the output ports). If any kernel in the chain breaks this condition than an exception of **AmbiguousPortAssignmentException**.
-* **a** and **b** are assumed to have compatible output and input ports respectively, as are **b** and **c** (see previous condition). 
+* **a** and **b** are assumed to have compatible output and input ports respectively, as are **b** and **c** (see previous condition), otherwise a **PortTypeMismatchException** is thrown.
 
 ***
 ## Named Port Link Operator
 ```cpp
 a[ "out" ] >> b[ "in" ]
 ```
+When kernels have more than one output and input port, the basic operator won't quite do (see conditions). To fix this we must use the brackets operator (which is an overload on the kernel class). The bracket operator is context dependent in that its meaning changes depending on the direction of data flow. Given the example above, the first bracket operator references the output port structure of kernel **a** to specify the port _out_. The bracket operator on the second compute kernel **b** references the input port structure of the kernel **b** to specify the input port _in_. 
+
+**Conditions:** 
+* **a** and **b** extend _raft::kernel_ or one of its sub-classes. 
+* **a** is assumed to have an output port named _out_, otherwise a **PortNotFoundException** is thrown. 
+* **b** is assumed to have an input port named _in_, otherwise a **PortNotFoundException** is thrown.
+* **a** and **b** are assumed to have compatible types on all linked ports (see previous condition), otherwise
+a **PortTypeMismatchException** is thrown.
+
 ***
 ## Dual Named Link Operator Chain
 ```cpp
