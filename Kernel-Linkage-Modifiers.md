@@ -79,6 +79,10 @@ a **PortTypeMismatchException** is thrown.
 ```cpp
 a <= b >= c
 ```
+This operator is a convenience operator designed to make building larger topologies
+faster and easier. The **split operator** or **<=** maps _N_ output ports from kernel
+**a** to _N_ duplicates of kernel **b** which are created by the runtime dynamically. 
+The duplicates of kernel _b_ are then linked to 
 ***
 ## Static Split/Fork Operator
 ```cpp
