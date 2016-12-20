@@ -196,7 +196,28 @@ a >> raft::order::out >> b;
 
 The _raft::order::out_ stream modifier (manipulator) is added in-line with the stream to tell the 
 runtime that the order of the items arriving to **b** from **a** doesn't matter. In this case 
-the runtime is free to duplicate **a** and **b**
+the runtime is free to duplicate **a** and **b**. There are however limitations/conditions:
+
+**Conditions:** 
+* **a** and **b** extend _raft::kernel_ or one of its sub-classes. 
+* **a** is assumed to have a single output port. **b** is assumed to have a single input port. If either breaks this condition than an exception of **AmbiguousPortAssignmentException**. NOTE: you can add the **bracket operator** to
+specify a specific port to meet this condition.
+* **a** and **b** are assumed to have compatible types on all linked ports (see previous condition), otherwise
+a **PortTypeMismatchException** is thrown.
+* for the _raft::order::out_ specifier to enable duplication of kernel **a**, then kernel **a** must 
+have an input port that also is specified by the user to be out-of-order, or the user must input a kernel 
+that extends **raft::reduce** between the _raft::order::out_ as in:
+```cpp
+a >> raft::order::out >> raft::reduce >> b;
+```
+* for the _raft::order::out_ specifier to enable duplication of kernel **b**, then kernel **b** must 
+have an output port that also is specified by the user to be out-of-order, or the user must input a kernel 
+that extends **raft::split** between kernel **a** and the _raft::order::out_ as in:
+```cpp
+a  >> raft::split >> raft::order::out >> b;
+```
+
+
 **Status:**
 * Implemented 
 
@@ -220,6 +241,14 @@ enum specifies as well and the template requirements.
 ```cpp
 a >> raft::manip< raft::parallel::thread, raft::vm::isolate >::value >> b
 ```
+
+There are two ways to modify the way _raft::kernel_ objects run. The first 
+is mentioned within the kernel interface section. The second is the inline
+stream modifier/manipulation objects. These are handy, but sometimes get 
+more complicated than simply using the wrapper object method. 
+
+**Conditions**
+
 
 **Status:**
 * Partially implemented in _dev_ branch. TODO, finish, finalize needed options.
