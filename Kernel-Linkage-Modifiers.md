@@ -1,6 +1,10 @@
 Still really rough, start by just filling in operators that will exist or do currently exist and what they should do. Will add descriptions and formal specs shortly. Starting with the C++ section. 
 
-## C++
+# Definitions
+* **Link** - Connection between two compute kernels, can be through any type of medium (e.g., shared memory, heap, TCP, PCIe, RDMA, etc.). By definition it doesn't matter. There are however modifiers (manipulators in C++ streams) to modify this behavior and force certain things to happen. 
+* **Kernel** - An object defined by the user or from a library that extends _raft::kernel_ or one of its sub-classes.
+
+# C++
 We'll assume that the left hand side that isn't always shown, contains a map operator like this:
 ```cpp
 raft::map m;
