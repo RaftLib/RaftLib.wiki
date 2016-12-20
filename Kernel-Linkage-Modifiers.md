@@ -247,6 +247,29 @@ is mentioned within the kernel interface section. The second is the inline
 stream modifier/manipulation objects. These are handy, but sometimes get 
 more complicated than simply using the wrapper object method. 
 
+The modifiers that can be used as parameters to the _raft::manip_ struct
+are as follows: 
+```cpp
+/** raft::parallel **/
+namespace parallel
+{
+    enum type : manip_vec_t { system = 0  /** do whatever the runtime wants, I don't care  **/,
+                              thread      /** specify a thread for each kernel **/, 
+                              pool        /** thread pool, one kernel thread per core, many kernels in each **/, 
+                              process     /** open a new process from this point **/,
+                              NPARALLEL };
+    
+}
+/** raft::vm **/
+namespace vm
+{
+    enum type { flat = NPARALLEL        /** not yet implemented, likely using segment  **/, 
+                standard                /** threads share VM space, processes have sep **/, 
+                partition               /** partition graph at this point into a new VM space, platform dependent **/ }; 
+}
+} /** end namespace raft **/
+```
+
 **Conditions**
 
 
