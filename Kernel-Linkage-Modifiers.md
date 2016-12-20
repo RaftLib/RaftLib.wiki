@@ -88,6 +88,15 @@ kernel **c**. For example, if **a** has five output ports and **c** has five inp
 then the runtime will duplicate **b** four additional times to have **5** copies of **b**
 to link between **a** and **c**. 
 
+**Conditions:** 
+* **a**, **b**, and **c** extend _raft::kernel_ or one of its sub-classes.
+* **b** further implements the _CLONE()_ function by placing the macro in its header file. 
+* **a** is assumed to have _N_ output ports of the same type (note, no condition is placed on its input port). **b** is assumed to have a single input and output port. **c** is assumed to have _N_ input ports (note, no condition is placed on the output ports). If any kernel in the chain breaks this condition than an exception of **AmbiguousPortAssignmentException**.
+* the out-edge count of **a** must match the in-edge count of **c**
+* **a**, **b**, and **c** are assumed to have compatible types on all linked ports (see previous condition), otherwise
+a **PortTypeMismatchException** is thrown.
+
+
 ***
 ## Static Split/Fork Operator
 ```cpp
