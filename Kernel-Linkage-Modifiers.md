@@ -177,7 +177,7 @@ of declaration (within the kernel, this order is also the order of assignment, e
 is assigned to **b**, <second declared> is assigned to **c**. The same order of assignment applies to 
 the inputs to kernel **d**.
 
-**Conditions**
+**Conditions:**
 
 **Status:**
 
