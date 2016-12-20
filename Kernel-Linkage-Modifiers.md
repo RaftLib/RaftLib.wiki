@@ -171,6 +171,15 @@ is assigned to **b**, <second declared> is assigned to **c**. The same order of 
 the inputs to kernel **d**.
 
 **Conditions:**
+* **a**, **b**, **c**, and **d** extend _raft::kernel_ or one of its sub-classes.
+* **a** is assumed to have _N_ output port (note, no conditions are placed on the input port of **a**). 
+**d** is assumed to have _N_ input ports (note, no condition is placed on its output port).
+If any kernel in the chain breaks this condition than an exception of **AmbiguousPortAssignmentException**.
+* The kernel set container (_raft::kset_) is expected to have _N_ kernels that extend _raft::kernel_, as shown 
+in the example the kernel set contains kernels **b** and **c**.
+* Each linked kernel, including those implicitly linked via the split-join operators to the kernel set,
+are assumed to have compatible types on all linked ports (see previous condition), otherwise
+a **PortTypeMismatchException** is thrown.
 
 **Status:**
 * Implemented in _dev_ branch, not yet complete. 
@@ -191,7 +200,7 @@ a >> raft::order::out >> b >> raft::order::out >>  c
 ```
 
 **Status:**
-* Implemented, still only single kernel in between two _raft::order::out_ stream manipulation operators. 
+* Implemented, only single kernel in between two _raft::order::out_ stream manipulation operators. 
 **TODO**, implement better single entry single exit (SESE) so we can put more kernels
 in between the two _raft::order::out_ operators. 
 
