@@ -64,6 +64,16 @@ a **PortTypeMismatchException** is thrown.
 ```cpp
 a[ "out" ] >> b[ "in" ][ "out" ] >> c[ "in" ]
 ```
+When kernels have more than one output and input port, the basic operator won't quite do (see conditions). As with
+the previous named link operator, we must use brackets (which is an overload on the kernel class). The bracket operator is context dependent in that its meaning changes depending on the direction of data flow. The **named link operator chain** extends this to input and output ports using two sets of brackets. Given the example above, the first bracket operator references the output port structure of kernel **a** to specify the port _out_. Moving to kernel **b**, the first bracket operator with the string _in_ references the port by that name from the input port container of kernel **b**. The second bracket operator of kernel **b** references a port with the name _out_ of from kernel **b** which is linked with the following link operator to the port named _in_ from the kernel **c**.  
+
+**Conditions:** 
+* **a** and **b** extend _raft::kernel_ or one of its sub-classes. 
+* **a** is assumed to have an output port named _out_, otherwise a **PortNotFoundException** is thrown. 
+* **b** is assumed to have an input port named _in_, otherwise a **PortNotFoundException** is thrown.
+* **a** and **b** are assumed to have compatible types on all linked ports (see previous condition), otherwise
+a **PortTypeMismatchException** is thrown.
+
 ***
 ## Static Split-Join Operator
 ```cpp
