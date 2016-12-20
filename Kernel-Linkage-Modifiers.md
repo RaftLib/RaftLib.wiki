@@ -34,8 +34,7 @@ This operator links two compute kernels. **a** and **b** can operate synchronous
 a **PortTypeMismatchException** is thrown.
 
 **Status:**
-
-Implemented
+* Implemented
 
 ***
 ## Chain Link Operator
@@ -50,8 +49,7 @@ The basic link operator can be extended to _N_ kernels in a chain, provided they
 * **a** and **b** are assumed to have compatible output and input ports respectively, as are **b** and **c** (see previous condition), otherwise a **PortTypeMismatchException** is thrown.
 
 **Status:**
-
-Implemented
+* Implemented
 
 ***
 ## Named Port Link Operator
@@ -68,8 +66,7 @@ When kernels have more than one output and input port, the basic operator won't 
 a **PortTypeMismatchException** is thrown.
 
 **Status:**
-
-Implemented
+* Implemented
 
 ***
 ## Dual Named Link Operator Chain
@@ -87,8 +84,7 @@ the previous named link operator, we must use brackets (which is an overload on 
 a **PortTypeMismatchException** is thrown.
 
 **Status:**
-
-Implemented
+* Implemented
 
 ***
 ## Static Split-Join Operator
@@ -114,8 +110,7 @@ additional times to have **5** copies of **b** to link between **a** and **c**.
 a **PortTypeMismatchException** is thrown.
 
 **Status:**
-
-Implemented
+* Implemented
 
 ***
 ## Static Split/Fork Operator
@@ -135,8 +130,7 @@ the chain breaks this condition than an exception of **AmbiguousPortAssignmentEx
 a **PortTypeMismatchException** is thrown.
 
 **Status:**
-
-Implemented
+* Implemented
 
 ***
 ## Static Join/Reduce Operator
@@ -160,8 +154,7 @@ If any kernel in the chain breaks this condition than an exception of **Ambiguou
 a **PortTypeMismatchException** is thrown.
 
 **Status:**
-
-Implemented
+* Implemented
 
 ***
 ## Static Split-Join to Kernel Set
@@ -180,8 +173,7 @@ the inputs to kernel **d**.
 **Conditions:**
 
 **Status:**
-
-Implemented in _dev_ branch, not yet complete. 
+* Implemented in _dev_ branch, not yet complete. 
 
 ***
 ## Out-of-Order Stream Modifier 
@@ -190,8 +182,7 @@ a >> raft::order::out >> b;
 ```
 
 **Status:**
-
-Implemented 
+* Implemented 
 
 ***
 ## Out-of-Order Stream Modifier Chain
@@ -200,8 +191,7 @@ a >> raft::order::out >> b >> raft::order::out >>  c
 ```
 
 **Status:**
-
-Implemented, still only single kernel in between two _raft::order::out_ stream manipulation operators. 
+* Implemented, still only single kernel in between two _raft::order::out_ stream manipulation operators. 
 **TODO**, implement better single entry single exit (SESE) so we can put more kernels
 in between the two _raft::order::out_ operators. 
 
@@ -216,5 +206,4 @@ a >> raft::manip< raft::parallel::thread, raft::vm::isolate >::value >> b
 ```
 
 **Status:**
-
-Partially implemented in _dev_ branch. TODO, finish, finalize needed options.
+* Partially implemented in _dev_ branch. TODO, finish, finalize needed options.
