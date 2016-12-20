@@ -194,6 +194,9 @@ the single input port of kernel **b**.
 a >> raft::order::out >> b;
 ```
 
+The _raft::order::out_ stream modifier (manipulator) is added in-line with the stream to tell the 
+runtime that the order of the items arriving to **b** from **a** doesn't matter. In this case 
+the runtime is free to duplicate **a** and **b**
 **Status:**
 * Implemented 
 
