@@ -103,11 +103,41 @@ a **PortTypeMismatchException** is thrown.
 ```cpp
 a <= b 
 ```
+Similar to the full split-join syntax above, this naked **split operator** or **<=**
+specifies that the output ports of **a** are to be distributed to duplicate copies
+of kernel **b**. The conditions are similar to the full split-join as well.
+
+**Conditions:** 
+* **a** and **b** extend _raft::kernel_ or one of its sub-classes.
+* **b** further implements the _CLONE()_ function by placing the macro in its header file. 
+* **a** is assumed to have _N_ output ports of the same type (note, no condition is placed on its input port). **b** is assumed to have a single input port (note, no conditions are place on the output port of **b**). If any kernel in 
+the chain breaks this condition than an exception of **AmbiguousPortAssignmentException**.
+* **a** and **b** are assumed to have compatible types on all linked ports (see previous condition), otherwise
+a **PortTypeMismatchException** is thrown.
+
+
 ***
 ## Static Join/Reduce Operator
 ```cpp
 a >= b 
 ```
+
+Similar to the full split-join syntax above, this naked **join operator** or **>=**
+specifies that the input ports of **b** are to be distributed to duplicate copies
+of kernel **a**. Said another way, this means that _N_ **a** kernels are to be 
+linked to a single **b** with _N_ input ports. The conditions are similar to the full 
+split-join as well.
+
+**Conditions:** 
+* **a** and **b** extend _raft::kernel_ or one of its sub-classes.
+* **a** further implements the _CLONE()_ function by placing the macro in its header file. 
+* **a** is assumed to have a single output port (note, no conditions are placed on the input port of **a**). 
+**b** is assumed to have _N_ output ports of the same type (note, no condition is placed on its output port). 
+If any kernel in the chain breaks this condition than an exception of **AmbiguousPortAssignmentException**.
+* **a** and **b** are assumed to have compatible types on all linked ports (see previous condition), otherwise
+a **PortTypeMismatchException** is thrown.
+
+
 ***
 ## Static Split-Join to Kernel Set
 ```cpp
