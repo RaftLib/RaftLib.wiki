@@ -180,6 +180,10 @@ in the example the kernel set contains kernels **b** and **c**.
 * Each linked kernel, including those implicitly linked via the split-join operators to the kernel set,
 are assumed to have compatible types on all linked ports (see previous condition), otherwise
 a **PortTypeMismatchException** is thrown.
+* Kernels from kernel **a** are linked to kernels within the kernel set (_raft::kset_) in order of declaration,
+e.g., if _out-1_ is defined first in kernel **a** and kernel **b** is the first kernel (from left to right)
+given as a parameter to the kernel set (_raft::kset_) then a link is created between _out-1_ of kernel **a** and 
+the single input port of kernel **b**.
 
 **Status:**
 * Implemented in _dev_ branch, not yet complete. 
