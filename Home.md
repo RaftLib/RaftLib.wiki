@@ -20,8 +20,8 @@ This page is intentionally left sparse. The point of the wiki is not to bore you
   * Partitioning
   * Mapping
 
-## Specs
+## Specs (remember, it's a living document...always evolving)
  * [Execution Model **TODO**](https://github.com/RaftLib/RaftLib/wiki/Execution-Model)
  * [Memory Model **TODO**](https://github.com/RaftLib/RaftLib/wiki/Memory-Model)
  * [Kernel Interface **TODO**](https://github.com/RaftLib/RaftLib/wiki/Kernel-Interface)
- * [Kernel Linkage Modifiers **in progress**](https://github.com/RaftLib/RaftLib/wiki/Kernel-Linkage-Modifiers)
+ * [Kernel Linkage Modifiers](https://github.com/RaftLib/RaftLib/wiki/Kernel-Linkage-Modifiers)
