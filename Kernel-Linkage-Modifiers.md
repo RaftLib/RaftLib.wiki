@@ -239,7 +239,7 @@ set the virtual memory space or the other details...TODO, add in the
 enum specifies as well and the template requirements. 
 
 ```cpp
-a >> raft::manip< raft::parallel::thread, raft::vm::isolate >::value >> b
+a >> raft::manip< raft::parallel::thread, raft::vm::partition >::value >> b
 ```
 
 There are two ways to modify the way _raft::kernel_ objects run. The first 
