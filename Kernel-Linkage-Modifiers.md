@@ -82,7 +82,12 @@ a <= b >= c
 This operator is a convenience operator designed to make building larger topologies
 faster and easier. The **split operator** or **<=** maps _N_ output ports from kernel
 **a** to _N_ duplicates of kernel **b** which are created by the runtime dynamically. 
-The duplicates of kernel _b_ are then linked to 
+The duplicates of kernel _b_ are then linked to a single kernel **c**. The precondition
+is that the number of output ports on kernel **a** matches the number of input ports on 
+kernel **c**. For example, if **a** has five output ports and **c** has 5 input ports
+then the runtime will duplicate **b** four additional times to have **5** copies of **b**
+to link between **a** and **c**. 
+
 ***
 ## Static Split/Fork Operator
 ```cpp
