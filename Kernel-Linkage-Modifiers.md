@@ -143,6 +143,15 @@ a **PortTypeMismatchException** is thrown.
 ```cpp
 a <= raft::kset( b, c ) >= d
 ```
+
+The previous split join modifiers have specified a single type of compute kernel to split and join
+to. The kernel set enables extending that to the more generic case where kernel **a** has _N_
+output ports, not all of the same type (previous examples required that). In the example above
+kernel **a** is required to have two output ports that match the type for **b** and **c**, in order
+of declaration (within the kernel, this order is also the order of assignment, e.g. <first declared port>
+is assigned to **b**, <second declared> is assigned to **c**. The same order of assignment applies to 
+the inputs to kernel **d**.
+
 ***
 ## Out-of-Order Stream Modifier 
 ```cpp
