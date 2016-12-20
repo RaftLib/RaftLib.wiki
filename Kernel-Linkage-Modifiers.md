@@ -33,6 +33,9 @@ This operator links two compute kernels. **a** and **b** can operate synchronous
 * **a** and **b** are assumed to have compatible types on all linked ports (see previous condition), otherwise
 a **PortTypeMismatchException** is thrown.
 
+**Status**
+Implemented
+
 ***
 ## Chain Link Operator
 ```cpp
@@ -44,6 +47,9 @@ The basic link operator can be extended to _N_ kernels in a chain, provided they
 * **a**, **b**, and **c** extend _raft::kernel_ or one of its sub-classes. 
 * **a** is assumed to have a single output port (note, no condition is placed on its input port). **b** is assumed to have a single input and output port. **c** is assumed to have a single input port (note, no condition is placed on the output ports). If any kernel in the chain breaks this condition than an exception of **AmbiguousPortAssignmentException**.
 * **a** and **b** are assumed to have compatible output and input ports respectively, as are **b** and **c** (see previous condition), otherwise a **PortTypeMismatchException** is thrown.
+
+**Status**
+Implemented
 
 ***
 ## Named Port Link Operator
@@ -59,6 +65,9 @@ When kernels have more than one output and input port, the basic operator won't 
 * **a** and **b** are assumed to have compatible types on all linked ports (see previous condition), otherwise
 a **PortTypeMismatchException** is thrown.
 
+**Status**
+Implemented
+
 ***
 ## Dual Named Link Operator Chain
 ```cpp
@@ -73,6 +82,9 @@ the previous named link operator, we must use brackets (which is an overload on 
 * **b** is assumed to have an input port named _in_, otherwise a **PortNotFoundException** is thrown.
 * **a** and **b** are assumed to have compatible types on all linked ports (see previous condition), otherwise
 a **PortTypeMismatchException** is thrown.
+
+**Status**
+Implemented
 
 ***
 ## Static Split-Join Operator
@@ -97,6 +109,8 @@ additional times to have **5** copies of **b** to link between **a** and **c**.
 * **a**, **b**, and **c** are assumed to have compatible types on all linked ports (see previous condition), otherwise
 a **PortTypeMismatchException** is thrown.
 
+**Status**
+Implemented
 
 ***
 ## Static Split/Fork Operator
@@ -115,6 +129,8 @@ the chain breaks this condition than an exception of **AmbiguousPortAssignmentEx
 * **a** and **b** are assumed to have compatible types on all linked ports (see previous condition), otherwise
 a **PortTypeMismatchException** is thrown.
 
+**Status**
+Implemented
 
 ***
 ## Static Join/Reduce Operator
@@ -137,6 +153,8 @@ If any kernel in the chain breaks this condition than an exception of **Ambiguou
 * **a** and **b** are assumed to have compatible types on all linked ports (see previous condition), otherwise
 a **PortTypeMismatchException** is thrown.
 
+**Status**
+Implemented
 
 ***
 ## Static Split-Join to Kernel Set
@@ -151,6 +169,11 @@ kernel **a** is required to have two output ports that match the type for **b** 
 of declaration (within the kernel, this order is also the order of assignment, e.g. <first declared port>
 is assigned to **b**, <second declared> is assigned to **c**. The same order of assignment applies to 
 the inputs to kernel **d**.
+
+**Conditions**
+
+**Status**
+Implemented in _dev_ branch, not yet complete. 
 
 ***
 ## Out-of-Order Stream Modifier 
