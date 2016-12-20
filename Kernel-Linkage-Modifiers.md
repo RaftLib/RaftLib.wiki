@@ -250,6 +250,9 @@ more complicated than simply using the wrapper object method.
 The modifiers that can be used as parameters to the _raft::manip_ struct
 are as follows: 
 ```cpp
+/**
+ * NOTE: sizeof( manip_vec_t ) * CHAR_BIT == 64 for most systems, so 64 states total
+ */
 /** raft::parallel **/
 namespace parallel
 {
@@ -271,7 +274,7 @@ namespace vm
 ```
 
 **Conditions**
-
+* TODO, list conditions/exceptions/etc. 
 
 **Status:**
 * Partially implemented in _dev_ branch. TODO, finish, finalize needed options.
