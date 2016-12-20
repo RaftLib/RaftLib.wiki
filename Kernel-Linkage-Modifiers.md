@@ -33,7 +33,8 @@ This operator links two compute kernels. **a** and **b** can operate synchronous
 * **a** and **b** are assumed to have compatible types on all linked ports (see previous condition), otherwise
 a **PortTypeMismatchException** is thrown.
 
-**Status**
+**Status:**
+
 Implemented
 
 ***
@@ -48,7 +49,8 @@ The basic link operator can be extended to _N_ kernels in a chain, provided they
 * **a** is assumed to have a single output port (note, no condition is placed on its input port). **b** is assumed to have a single input and output port. **c** is assumed to have a single input port (note, no condition is placed on the output ports). If any kernel in the chain breaks this condition than an exception of **AmbiguousPortAssignmentException**.
 * **a** and **b** are assumed to have compatible output and input ports respectively, as are **b** and **c** (see previous condition), otherwise a **PortTypeMismatchException** is thrown.
 
-**Status**
+**Status:**
+
 Implemented
 
 ***
@@ -65,7 +67,8 @@ When kernels have more than one output and input port, the basic operator won't 
 * **a** and **b** are assumed to have compatible types on all linked ports (see previous condition), otherwise
 a **PortTypeMismatchException** is thrown.
 
-**Status**
+**Status:**
+
 Implemented
 
 ***
@@ -83,7 +86,8 @@ the previous named link operator, we must use brackets (which is an overload on 
 * **a** and **b** are assumed to have compatible types on all linked ports (see previous condition), otherwise
 a **PortTypeMismatchException** is thrown.
 
-**Status**
+**Status:**
+
 Implemented
 
 ***
@@ -109,7 +113,8 @@ additional times to have **5** copies of **b** to link between **a** and **c**.
 * **a**, **b**, and **c** are assumed to have compatible types on all linked ports (see previous condition), otherwise
 a **PortTypeMismatchException** is thrown.
 
-**Status**
+**Status:**
+
 Implemented
 
 ***
@@ -129,7 +134,8 @@ the chain breaks this condition than an exception of **AmbiguousPortAssignmentEx
 * **a** and **b** are assumed to have compatible types on all linked ports (see previous condition), otherwise
 a **PortTypeMismatchException** is thrown.
 
-**Status**
+**Status:**
+
 Implemented
 
 ***
@@ -153,7 +159,8 @@ If any kernel in the chain breaks this condition than an exception of **Ambiguou
 * **a** and **b** are assumed to have compatible types on all linked ports (see previous condition), otherwise
 a **PortTypeMismatchException** is thrown.
 
-**Status**
+**Status:**
+
 Implemented
 
 ***
@@ -172,7 +179,8 @@ the inputs to kernel **d**.
 
 **Conditions**
 
-**Status**
+**Status:**
+
 Implemented in _dev_ branch, not yet complete. 
 
 ***
@@ -180,16 +188,33 @@ Implemented in _dev_ branch, not yet complete.
 ```cpp
 a >> raft::order::out >> b;
 ```
+
+**Status:**
+
+Implemented 
+
 ***
 ## Out-of-Order Stream Modifier Chain
 ```cpp
 a >> raft::order::out >> b >> raft::order::out >>  c
 ```
+
+**Status:**
+
+Implemented, still only single kernel in between two _raft::order::out_ stream manipulation operators. 
+**TODO**, implement better single entry single exit (SESE) so we can put more kernels
+in between the two _raft::order::out_ operators. 
+
 ***
 ## Modify System Stream Manipulation
 Note: the case below is but one way to set the type of process...you can 
 set the virtual memory space or the other details...TODO, add in the 
 enum specifies as well and the template requirements. 
+
 ```cpp
 a >> raft::manip< raft::parallel::thread, raft::vm::isolate >::value >> b
 ```
+
+**Status:**
+
+Partially implemented in _dev_ branch. TODO, finish, finalize needed options.
