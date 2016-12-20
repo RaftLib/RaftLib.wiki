@@ -132,7 +132,7 @@ split-join as well.
 * **a** and **b** extend _raft::kernel_ or one of its sub-classes.
 * **a** further implements the _CLONE()_ function by placing the macro in its header file. 
 * **a** is assumed to have a single output port (note, no conditions are placed on the input port of **a**). 
-**b** is assumed to have _N_ output ports of the same type (note, no condition is placed on its output port). 
+**b** is assumed to have _N_ input ports of the same type (note, no condition is placed on its output port). 
 If any kernel in the chain breaks this condition than an exception of **AmbiguousPortAssignmentException**.
 * **a** and **b** are assumed to have compatible types on all linked ports (see previous condition), otherwise
 a **PortTypeMismatchException** is thrown.
