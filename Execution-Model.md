@@ -15,7 +15,7 @@ has space or it is re-allocated to a larger size. The buffer is guaranteed to ha
 of the type size specified for the port (there are min/max limits set within the run-time at compile 
 to prevent the off-chance of a run-away buffer allocation). 
 
-The runtime should allow *submap* objects with multiple potential graph topologies for a specific task 
+The runtime should allow **submap** objects with multiple potential graph topologies for a specific task 
 (e.g., multiple search kernels). These can be nested within other *submap* objects, or added to a larger
 _raft::map_ object. The _raft::map_ container is not designed to be nested, however there could be multiple
 _raft::map_ containers defined within a given program and they can execute concurrently if the _raft::map.barrier()_
@@ -40,6 +40,6 @@ this specification, however there is much relevant information in this [thesis](
 "jobs" (**a**, **b**, **c**) that are dependent on their natural ordering: **b** can execute as soon as data is available
 from **a**, **c** can execute as soon as data is available from **b**. This execution can be done entirely in parallel by
 the runtime.
-  * **[Map-Reduce](https://en.wikipedia.org/wiki/MapReduce)** - **Map-Reduce** style is really no different than **fork-join** except the name is different. Map-Reduce implies a temporary storage for each worker thread which is then reduced (written-to) to follow-on workers until a result is produced. The data-flow model embodied by RaftLib is a super set of Map-Reduce. Anything that can be written for Map-Reduce can be re-cast as a data-flow or RaftLib application rather simply. It should also be noted that the temporary storage that is a hallmark of Map-Reduce is embodied by the output _streams_ rather than explicit copying of data.
+  * **[Map-Reduce](https://en.wikipedia.org/wiki/MapReduce)** - **Map-Reduce** style is really no different than **fork-join** except the name is different. **Map-Reduce** implies a temporary storage for each worker thread which is then reduced (written-to) to follow-on workers until a result is produced. The data-flow model embodied by RaftLib is a super set of **Map-Reduce**. Anything that can be written for **Map-Reduce** can be re-cast as a data-flow or RaftLib application rather simply. It should also be noted that the temporary storage that is a hallmark of Map-Reduce is embodied by the output _streams_ rather than explicit copying of data.
   * **[data](https://en.wikipedia.org/wiki/Data_parallelism)** - Simple data parallelism is supported through many RaftLib operators, including efficient in-place usage of data where possible. 
   * **[task](https://en.wikipedia.org/wiki/Task_parallelism)** - Multiple heterogeneous operations can take place in a RaftLib application graph that are either done in parallel across the same set of data or in a pipeline fashion across data as it is produced. 
