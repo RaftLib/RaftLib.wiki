@@ -21,3 +21,25 @@ _raft::map_ object. The _raft::map_ container is not designed to be nested, howe
 _raft::map_ containers defined within a given program and they can execute concurrently if the _raft::map.barrier()_
 function is used. The _raft::map.exe()_ function should be used to block at the end of an application for 
 each defined map so that the main thread waits until all child threads have executed and shut down. 
+
+**Parallelism**
+* Modality Agnostic - RaftLib enable the programmer not to care how or where each compute kernel is run. The 
+specification for compute kernels is designed to force the programmer to build **tasks** which encompass all
+the state necessary for execution. This means that the runtime is free to run the code that is the **task** 
+in any schedule-able unit available. Currently RaftLib supports running kernels (sub-classes of _raft::kernel_)
+as standard POSIX threads, user-space fibers on multiple OS schedule-able thread pools, multi-process (separate 
+virtual memory space), and (currently available by request only) both FPGA and GPGPU computation. 
+* Automatic/Explicit Parallelism Mix - Through building compute kernels and linking them via iostream-like operators
+the programmer tells the runtime data dependencies. Once these dependencies are known, the runtime chooses how best
+to parallelize the application (the runtime could choose any combination of threads/processes). It is designed 
+to enable research into online modeling techniques (which are fed back into the open source version after validation/testing). Deciding when and where to run a particular kernel, is a complex task (the scope of which is outside 
+this specification, however there is much relevant information in this [thesis](http://www.jonathanbeard.io//pdf/beard-thesis.pdf)).
+* Parallelism Model - RaftLib doesn't force the user into a single type of parallelism, all are implicitly or explicitly supported with the streaming/dataflow model. 
+  * **[fork-join](https://en.wikipedia.org/wiki/Fork–join_model)** - Compute graphs can be constructed that enable single line programming of **fork-join** applications using either the **[static split-join operator](https://github.com/RaftLib/RaftLib/wiki/Kernel-Linkage-Modifiers#static-split-join-operator)** or the **[out-of-order stream modifier](https://github.com/RaftLib/RaftLib/wiki/Kernel-Linkage-Modifiers#out-of-order-stream-modifier-chain)**.
+  * **[pipeline](https://en.wikipedia.org/wiki/Pipeline_(software))** - Using the simple [link](https://github.com/RaftLib/RaftLib/wiki/Kernel-Linkage-Modifiers#basic-link-operator) operator and others, complex pipeline applications can be produced that enable **job-shop** or pipelining of operations. For example, given three
+"jobs" (**a**, **b**, **c**) that are dependent on their natural ordering: **b** can execute as soon as data is available
+from **a**, **c** can execute as soon as data is available from **b**. This execution can be done entirely in parallel by
+the runtime.
+  * **[Map-Reduce](https://en.wikipedia.org/wiki/MapReduce)** - **Map-Reduce** style is really no different than **fork-join** except the name is different. Map-Reduce implies a temporary storage for each worker thread which is then reduced (written-to) to follow-on workers until a result is produced. The data-flow model embodied by RaftLib is a super set of Map-Reduce. Anything that can be written for Map-Reduce can be re-cast as a data-flow or RaftLib application rather simply. It should also be noted that the temporary storage that is a hallmark of Map-Reduce is embodied by the output _streams_ rather than explicit copying of data.
+  * **[data](https://en.wikipedia.org/wiki/Data_parallelism)** - Simple data parallelism is supported through many RaftLib operators, including efficient in-place usage of data where possible. 
+  * **[task](https://en.wikipedia.org/wiki/Task_parallelism)** - Multiple heterogeneous operations can take place in a RaftLib application graph that are either done in parallel across the same set of data or in a pipeline fashion across data as it is produced. 
