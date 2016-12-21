@@ -1,29 +1,29 @@
-RaftLib implements a data-flow/stream processing execution model. Each RaftLib application begins with the same _main_ thread as the application executes from. RaftLib applications specify **independent** sections of code by containing the code within kernel constructs (each is a sub-class of _raft::kernel_). Each kernel can be thought of as a component connected to the outside world by ports or wires. Each port has directionality, for RaftLib either **input** or **output**. Complex applications can be built from composing kernel components into more complex graphs. A kernel containers only link to outside state (aside from the constructor and specially denoted objects) is through these ports. This port-centric interface means that the application developer doesn't have to care how each kernel is connected, just that the link is specified (and this is the only guarantee given to the programmer). Each kernel can be executed sequentially or in parallel, completely asynchronously or synchronously depending on the runtime and hardware available. 
+RaftLib implements a data-flow/stream processing execution model. Each RaftLib application begins with the same _main_ thread as the application executes from. RaftLib applications specify **independent** sections of code by containing the code within kernel constructs (each is a sub-class of _raft::kernel_). Each kernel can be thought of as a component connected to the outside world by ports or wires. Each port has directionality, for RaftLib either **input** or **output**. Complex applications can be built from composing kernel components into more complex graphs. A kernel has as its only link to outside data/state (aside from the constructor and specially denoted objects) is through these ports defined by the programmer via the constructor. This port-centric interface means that the application developer doesn't have to care about the substrate that provides the connection, only that each kernel is connected in a topology that implements the desired application. Each kernel can be executed sequentially or in parallel, completely asynchronously or synchronously depending on the runtime and hardware available. 
 
 Giving the programmer an interface that frees them from low level details of resource mapping/allocation/etc. lets them focus on the algorithm and not placement/optimization. The feedforward and explicit syntax (user specified ordering) enable lock free parallelism as well, which frees the programmer from having to think about how data is transferred, again, freeing them to focus on the algorithm. Execution order of any given _raft::kernel_ sub-class cannot be guaranteed 
-outside of the data-flow path defined by the programmer through links (i.e., given kernels a,b,c the order of execution
+outside of the data-flow path defined by the programmer through [links](https://github.com/RaftLib/RaftLib/wiki/Kernel-Linkage-Modifiers) (i.e., given kernels a,b,c the order of execution
 of **a** then **b** then **c** can never be guaranteed, only that the data from **a** will always flow to **b**, and the data from **b** will always flow to **c** if that is the linkage specified by the programmer). 
 
-With RaftLib's model, the programmer creates objects that extend _raft::kernel_. These objects are added to a _raft::map_ object. The runtime can choose to execute them in separate processes, threads, thread pools, or fibers (green threads/user-space threads). This execution can be multi-node (not currently implemented in GitHub version) or single node. Yet additional features that can be added include GPGPU and FPGA support (email @jonathan-beard if interested). Basically a RaftLib kernel can execute on any resource to which executable code is available (or can be compiled). In RaftLib kernels can migrate from one resource to another on the fly (with a few exceptions). 
+With RaftLib's model, the programmer creates objects that extend _raft::kernel_. These objects are added to a _raft::map_ object. The runtime can choose to execute them in separate processes, threads, thread pools, or fibers (green threads/user-space threads). This execution can be multi-node (not currently implemented in GitHub version) or single node. Yet additional features that can be added include GPGPU and FPGA support (email @jonathan-beard if interested). Basically a RaftLib kernel can execute on any resource to which executable code is available (or can be compiled). In RaftLib, kernels can migrate from one resource to another on the fly (with a few exceptions, and of course locality of data is also a huge consideration).
 
-The link type of RaftLib must be completely agnostic application topology specified, and only decided
+The link type of RaftLib must be completely agnostic to the application topology specified, and only decided
 once execution resources have been chosen by the runtime. Links implement a generic FIFO interface which
 is flexible enough to be implementable for almost every possible link type. Buffer sizing is also guaranteed
-to be sufficient for the execution (i.e., no need to attempt to size links). This is accomplished by 
-blocking on a call to allocate more space than is available for a single item until the buffer either 
-has space or it is re-allocated to a larger size. The buffer is guaranteed to have at least two entries
+to be sufficient for the execution (i.e., no need to attempt to size links). The buffer is guaranteed 
+to have at least two entries
 of the type size specified for the port (there are min/max limits set within the run-time at compile 
-to prevent the off-chance of a run-away buffer allocation). 
+to prevent the off-chance of a run-away buffer allocation). The runtime itself optimizes the buffering
+capacity (dynamically sizing the allocation up/down using various optimization strategies). 
 
 The runtime should allow **submap** objects with multiple potential graph topologies for a specific task 
 (e.g., multiple search kernels). These can be nested within other *submap* objects, or added to a larger
 _raft::map_ object. The _raft::map_ container is not designed to be nested, however there could be multiple
 _raft::map_ containers defined within a given program and they can execute concurrently if the _raft::map.barrier()_
 function is used. The _raft::map.exe()_ function should be used to block at the end of an application for 
-each defined map so that the main thread waits until all child threads have executed and shut down. 
+each defined map so that the main thread waits until all child threads have executed and shut down.
 
 **Parallelism**
-* Modality Agnostic - RaftLib enable the programmer not to care how or where each compute kernel is run. The 
+* Modality Agnostic - RaftLib enables the programmer not to care how or where each compute kernel is run. The 
 specification for compute kernels is designed to force the programmer to build **tasks** which encompass all
 the state necessary for execution. This means that the runtime is free to run the code that is the **task** 
 in any schedule-able unit available. Currently RaftLib supports running kernels (sub-classes of _raft::kernel_)
@@ -40,6 +40,6 @@ this specification, however there is much relevant information in this [thesis](
 "jobs" (**a**, **b**, **c**) that are dependent on their natural ordering: **b** can execute as soon as data is available
 from **a**, **c** can execute as soon as data is available from **b**. This execution can be done entirely in parallel by
 the runtime.
-  * **[Map-Reduce](https://en.wikipedia.org/wiki/MapReduce)** - **Map-Reduce** style is really no different than **fork-join** except the name is different. **Map-Reduce** implies a temporary storage for each worker thread which is then reduced (written-to) to follow-on workers until a result is produced. The data-flow model embodied by RaftLib is a super set of **Map-Reduce**. Anything that can be written for **Map-Reduce** can be re-cast as a data-flow or RaftLib application rather simply. It should also be noted that the temporary storage that is a hallmark of Map-Reduce is embodied by the output _streams_ rather than explicit copying of data.
+  * **[Map-Reduce](https://en.wikipedia.org/wiki/MapReduce)** - **Map-Reduce** style is really no different than **fork-join** except the name is different. **Map-Reduce** implies a temporary storage for each worker thread which is then reduced (written-to) to follow-on workers until a result is produced. The data-flow model embodied by RaftLib is a super set of **Map-Reduce**. Anything that can be written for **Map-Reduce** can be re-cast as a data-flow or RaftLib application. It should also be noted that the temporary storage, that is a hallmark of Map-Reduce, is embodied by the output _streams_ rather than explicit copying of data.
   * **[data](https://en.wikipedia.org/wiki/Data_parallelism)** - Simple data parallelism is supported through many RaftLib operators, including efficient in-place usage of data where possible. 
   * **[task](https://en.wikipedia.org/wiki/Task_parallelism)** - Multiple heterogeneous operations can take place in a RaftLib application graph that are either done in parallel across the same set of data or in a pipeline fashion across data as it is produced. 
