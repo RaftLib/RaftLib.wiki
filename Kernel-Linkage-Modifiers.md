@@ -226,6 +226,18 @@ a  >> raft::split >> raft::order::out >> b;
 ```cpp
 a >> raft::order::out >> b >> raft::order::out >>  c
 ```
+**Conditions:** 
+* **a**, **b**, and **c** extend _raft::kernel_ or one of its sub-classes.
+* This example assumes a single output port on kernel **a**, a single input and output port on kernel **b**, and a single
+input port on kernel **c**. It makes no assumptions about the number of input ports for kernel **a** or the number of output ports for kernel **c**. This example can be extended with the brackets syntax shown in previous examples to
+name specific ports to link which enables usage of kernels for **a** that have more than one output port, likewise for **c**.
+* **b** can be parallelized or not, at the discretion of the runtime.
+* **a** and **c** will not be parallelized in this example, however they could be if the incoming and outgoing 
+links are specified as _raft::order::out_.
+* **b** must not access file IO directly, only via provided RaftLib kernels or via designated accessor functions,
+otherwise IO cannot be guaranteed to be free of race condition.
+* **a**, **b**, and **c** are assumed to have compatible types on all linked ports (see previous condition), otherwise
+a **PortTypeMismatchException** is thrown.
 
 **Status:**
 * Implemented, only single kernel in between two _raft::order::out_ stream manipulation operators. 
