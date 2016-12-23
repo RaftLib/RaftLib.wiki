@@ -7,6 +7,14 @@ that an item is inserted into a FIFO. In RaftLib's case, all ports are abstracte
 * **Dequeue** - used in place of head or tail of a FIFO to avoid confusion. This term indicates
 that an item is popped (removed) from a FIFO. In RaftLib's case, all ports are abstracted as FIFOs.
 
+**Physical Memory Type**
+No guarantees are made as to physical memory type, only that the underlying cost functions
+that govern the runtime will monitor and allocate/move memory to obtain the best balance
+given the current available cost functions.
+
+**Locality**
+Locality is explicit for the FIFO access pattern to ports, therefore the runtime optimizes
+for this first and foremost.
 
 **The Ordering Model**
 RaftLib views ports as the primary abstraction for communicating between compute kernels, 
