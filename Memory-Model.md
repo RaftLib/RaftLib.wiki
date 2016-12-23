@@ -22,7 +22,7 @@ in fact it is the only way two kernels should be communicating in RaftLib. There
 levels of ordering implied by each port, however there are several guarantees that are given.
 * **single port ordering** - given message _i_ inserted into a port at time _t_ and message
 _i+1_ inserted at time _t+1_, _i_ will always be received at the 
-* **multi path routing** - given the example image: <br/> ![memOrderingExample](http://www.raftlib.io/images/memOrderingExample.jpg), <br/> data set on the path from kernel **a**
+* **multi path routing** - given the example image: <br/>![memOrderingExample](http://www.raftlib.io/images/memOrderingExample.jpg), <br/> data set on the path from kernel **a**
 to kernel **b** and from kernel **a** to kernel **c** is not guaranteed to arrive at the same
 time. Nor is data sent from **b** to **d** or from **c** to **d** guaranteed in any order. If
 the programmer wishes to provide synchronization, in-line signaling is provided to add meta-data
