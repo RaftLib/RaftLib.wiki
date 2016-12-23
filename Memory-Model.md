@@ -25,6 +25,16 @@ applications do not need this type of behavior.
 guarantee of ordering is with respect to **single port ordering**. 
 
 **Consistency**
+Memory, and the data residing in it, are governed primarily by the simple concept of ownership. 
+To **own** memory or data is to take control from the runtime and pass it to the programmer 
+inside a kernel. RaftLib provides several methods to **own** and **release** data via FIFO
+interfaces. 
+
+Memory can be claimed from an output port using the _allocate()_ function call. It is **owned**
+by the caller of _allocate()_ until it is written to the output port via _send()_ or _push()_. 
+Allocated memory, if allocated by mistake, must be returned to the port via a call to _deallocate()_
+so that the runtime may be free to manage the port.
+
 Data written to an output FIFO using the _send()_ or _push()_ functions of the FIFO interface
 found in _fifo.hpp_ is considered to be owned by the downstream kernel object. Prior to 
 executing these functions, that data is owned by the calling compute kernel. 
