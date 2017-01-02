@@ -254,6 +254,20 @@ enum specifies as well and the template requirements.
 a >> raft::manip< raft::parallel::thread, raft::vm::partition >::value >> b
 ```
 
+This construct an also be used in combination with other operators like this:
+```cpp
+a >> raft::manip< raft::vm::partition >::value <= b
+```
+which specifies a split from _N_ output ports of kernel **a** to multiple 
+**clones** of kernel **b** that each have their own virtual memory space. 
+
+Conversely the other static operator also applies here 
+```cpp
+a >> raft::manip< raft::vm::partition >::value >= b
+```
+where the virtual memory space is now unique to **clones** of **a** which are 
+connected to _N_ input ports of kernel **b**. 
+
 There are two ways to modify the way _raft::kernel_ objects run. The first 
 is mentioned within the kernel interface section. The second is the inline
 stream modifier/manipulation objects. These are handy, but sometimes get 
@@ -286,7 +300,9 @@ namespace vm
 ```
 
 **Conditions**
-* TODO, list conditions/exceptions/etc. 
+* Exceptions will be thrown for multiple raw manipulators in succession within a stream. 
+The correct way to use multiple manipulators is using the _raft::manip_ struct by accessing
+the value of multiple modifiers combined. 
 
 **Status:**
 * Partially implemented in _dev_ branch. TODO, finish, finalize needed options.
