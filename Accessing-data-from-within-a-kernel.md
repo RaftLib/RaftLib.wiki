@@ -18,7 +18,7 @@ The zero copy methods generally consist of allocates and sends. If you call allo
    template < class T > T& allocate();
    template < class T > T& allocate( Args&&... params );
 ```
-The <tt>allocate_s</tt> are slightly different. Instead of returning a reference to the allocated memory, these function return an object. To access the memory returned via the <tt>allocate_s</tt> call the user must de-refernence the object. The advantage of using this allocate function is brevity. As the object created exists the scope it exists in, it is released to the downstream port. 
+The <tt>allocate_s</tt> are slightly different. Instead of returning a reference to the allocated memory, these function return an object. To access the memory returned via the <tt>allocate_s</tt> call the user must de-reference the object. The advantage of using this allocate function is brevity. As the object created exists the scope it exists in, it is released to the downstream port. 
 
 ```cpp
    /**
@@ -26,7 +26,7 @@ The <tt>allocate_s</tt> are slightly different. Instead of returning a reference
     * where the action of pushing the memory allocated
     * to the consumer is handled by the returned object
     * exiting the calling stack frame. There are two functions
-    * here, one that uses the objec constructor type. This
+    * here, one that uses the object constructor type. This
     * one is for object types.
     * @return autorelease< T, allocatetype >
     */
@@ -104,17 +104,17 @@ To pop a range of elements, the pop_range function returns <i>n</i> items from t
     * pop_range - pops n_items from the buffer into the 
     * std::vector pointed to by pop_range.  There are 
     * two different ways this function could operate,
-    * either with a push_back type symantic which would 
+    * either with a push_back type semantic which would 
     * mean three copies or dealing with a pre-allocated
     * vector.  This function assumes that the user has
-    * allocated a vector withthe correct size (= n_items).
+    * allocated a vector with the correct size (= n_items).
     * @param   items    - std::vector< std::pair< T, raft::signal > >& 
     * @param   n_items  - std::size_t
     */
    template< class T > void pop_range( pop_range_t< T >  &items, const std::size_t n_items )
 ```
 
-When designing RaftLib, I knew I wanted a zero copy return as well. The only way to effectively do that is to provide a peek function. The only slight issue with a peek function, and a stream that automatically optimizes itself, si that the user must essentially "unpeek" the element before the queue can manage itself. The peek function call returns a reference to the head of the stream so that the user can operate on it. 
+When designing RaftLib, I knew I wanted a zero copy return as well. The only way to effectively do that is to provide a peek function. The only slight issue with a peek function, and a stream that automatically optimizes itself, is that the user must essentially "unpeek" the element before the queue can manage itself. The peek function call returns a reference to the head of the stream so that the user can operate on it. 
 
 ```cpp
    /**
