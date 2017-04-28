@@ -146,7 +146,7 @@ There are many more ways to link kernels that are described within the
 [linking kernels](https://github.com/jonathan-beard/RaftLib/wiki/Linking-Kernels) section.
 There are a few rules for connecting ports, the types must be convertible,
 and the all ports must be connected before the graph is executed (both are verified by the runtime
-during the execution of the exe function).  
+during the execution of the `exe` function).  
 
 Once a map is fully linked (run-time exceptions will be thrown for 
 unconnected edges and type-mismatches), the map is executed.  Currently
@@ -155,4 +155,4 @@ however the default is to launch a thread per user-space kernel and
 execute.  The run-time will dynamically handle the rest, optimizing the 
 performance of the application as it executes.  The next few sections
 will cover extending the base kernel object, accessing data from within a 
-kernel, and the modalities to link kernels. 
+kernel, and the modalities to link kernels.
