@@ -20,15 +20,15 @@ public:
    Sum() : raft::kernel()
    {
       /** declare ports **/
-      input.template addPort< T >( "a", "b" );
+      input.template addPort< T >( "input_a", "input_b" );
       output.template addPort< T  >( "sum" );
    }
    
    virtual raft::kstatus run()
    {
       T a,b;
-      input[ "a" ].pop( a );
-      input[ "b" ].pop( b );
+      input[ "input_a" ].pop( a );
+      input[ "input_b" ].pop( b );
       /** smart obj allocate directly on output port **/
       auto out( output[ "sum" ].template allocate_s< T >() );
       /** like an iterator, dereference the out to write to it **/
@@ -41,7 +41,7 @@ public:
 
 
 int
-main( int argc, char **argv )
+main()
 {
    const auto count( 1000 );
    /** define type for streams **/
@@ -81,7 +81,7 @@ main( int argc, char **argv )
 Ok, lets take it line by line starting from main. Which is declared below
 ```cpp
 int
-main( int argc, char **argv )
+main()
 {
 ```
 
