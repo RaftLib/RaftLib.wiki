@@ -1,4 +1,4 @@
-###How to link compute kernels
+### How to link compute kernels
 
 So there's lots of ways to link compute kernels. So we'll start with the simple in-line connection. First we'll need a map object:
 ```cpp
@@ -10,7 +10,7 @@ kernel source;
 kernel destination;
 ```
 
-Before we go over linking, it must be said that it is assumed that each link has the same time (within the current implementation). In past versions (and will be again in the future) type conversion can take places (just need to make it a bit more efficient). Getting on to the link connection, hhere's a few variations on a simple sequential link:
+Before we go over linking, it must be said that it is assumed that each link has the same time (within the current implementation). In past versions (and will be again in the future) type conversion can take places (just need to make it a bit more efficient). Getting on to the link connection, here's a few variations on a simple sequential link:
 ```cpp
 /**
  * Assumes source only has a single output
