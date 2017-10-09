@@ -1,4 +1,4 @@
-###Building Kernels
+### Building Kernels
 
 All kernels within RaftLib extend the base raft::kernel class. It defines an interface for building more advanced objects. It cannot be instantiated as is. For one, it wouldn't be very interesting, and two it contains pure virtual functions which the compiler should complain about if no implementation exists.  Lets take a look at what an extension should look like:
 
@@ -55,7 +55,7 @@ public:
     someclass()
     {
        /** 
-        * initialize a single port, you'll only want to only add output or
+        * initialize a single port, you'll only want to add output or
         * input ports, future versions will throw an exception for adding
         * both. Using the addPortTo function will add a port to the 
         * specified side, and set the name to be "0" for the first one.
@@ -72,8 +72,8 @@ public:
         * NOTE: you'll want to use the ports using an iterator, the
         * iterator locks the structure containing the ports so that
         * the run-time can't add or delete ports while you're using
-        * them. Since we've declared this kernel to have only ports
-        * we need to iterate over the output structure
+        * them. Since we've declared this kernel to have only output
+        s we need to iterate over the output structure
         */
        for( auto &port : output )
        {
@@ -84,11 +84,11 @@ public:
 };
 ```
 
-###Enabling cloning and parallelization.
+### Enabling cloning and parallelization.
 
 First, you'll need to make a copy constructor for your kernel (class). Second, you'll need to add the CLONE() macro which inserts some C++ code within each compilation unit so your kernel can be cloned by the run-time without knowing specifically what the original arguments were, or even have specific type information about it. The reason it is defined as a macro is that the specific C++ code needs to be placed within each calling compilation unit, not derived from any other class's virtual functions (the base class kernel.hpp defines a clone() function which if invoked will assert false and cause the program to exit). Currently that seems to be the only way to do this within C++ (although if you have a way, let me know).
 
-###Lambda compute kernels
+### Lambda compute kernels
 
 ```cpp
 #include <raft>
