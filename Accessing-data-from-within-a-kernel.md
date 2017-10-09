@@ -1,5 +1,6 @@
-###How to use ports
-So you've built a compute kernel, how do you access information from the external environment? The answer lies in ports. Ports are implemented many different ways, the run-time handles that. The thing to remember is that you access data in a first in, first out manner. This means that all you, as a programmer, have to worry about is pulling data in from "input" ports and writing data to "output" ports. Once you write data it is gone to your kernel, and released to the downstream compute kernel. 
+### How to use ports
+
+So you've built a compute kernel, how do you access information from the external environment? The answer lies in ports. Ports are implemented in many different ways, the run-time handles that. The thing to remember is that you access data in a "first in, first out" (FIFO) manner. This means that all you, as a programmer, have to worry about is pulling data in from "input" ports and writing data to "output" ports. Once you write data it is gone to your kernel, and released to the downstream compute kernel. 
 
 There are two basic methods at play here, those that are zero copy and those that aren't. There's often a trade-off between the number of instructions required and the benefit gained from not moving data around. For things like fundamental types (or things that fit within a single cache line) the two copy methods are probably faster. Otherwise the single copy methods will be much more efficient. 
 
@@ -18,7 +19,7 @@ The zero copy methods generally consist of allocates and sends. If you call allo
    template < class T > T& allocate();
    template < class T > T& allocate( Args&&... params );
 ```
-The <tt>allocate_s</tt> are slightly different. Instead of returning a reference to the allocated memory, these function return an object. To access the memory returned via the <tt>allocate_s</tt> call the user must de-reference the object. The advantage of using this allocate function is brevity. As the object created exists the scope it exists in, it is released to the downstream port. 
+Analog to these two there are the <tt>allocate_s</tt> methods which are slightly different. Instead of returning a reference to the allocated memory, they return an object. To access the memory returned via the <tt>allocate_s</tt> call the user must de-reference the object. The advantage of using this allocate function is brevity. As the object created exists the scope it exists in, it is released to the downstream port. 
 
 ```cpp
    /**
@@ -86,7 +87,7 @@ There are many cases when you might need to transfer a C++ container to another 
                   const raft::signal signal = raft::none )
 ```
 
-Now theres the issue of getting data from the input side. The simplest (single copy) way involves passing a reference to the pop function. The user also has the option (as in fact they do with many of the functions) of passing a pointer to a signal element so that asynchronous signals might be received. With all the pop methods, once you call them, the memory is yours to do with as you please. No further action is needed. 
+Now there is the issue of getting data from the input side. The simplest (single copy) way involves passing a reference to the pop function. The user also has the option (as in fact they do with many of the functions) of passing a pointer to a signal element so that asynchronous signals might be received. With all the pop methods, once you call them, the memory is yours to do with as you please. No further action is needed. 
 
 ```cpp
    /**
@@ -157,7 +158,7 @@ The unpeek call can be called after any of the peek functions if the user wishes
    virtual void unpeek();
 ```
 
-If you're done with the data on the input stream, either b/c you've peaked it and you're done or you want to skip specific elements, this is the way to do it. The function is quite low overhead for fundamental types, for objects, it will call the requisite destructor (if the element wasn't pushed to the output queue) before releasing the memory. If you've made a push call to an output port using a reference from a peek call from the input port then you can still use this function safely. The memory will be returned to the input queue and transferred to the output queue.
+If you're done with the data on the input stream, either because you've peaked it and you're done or you want to skip specific elements, this is the way to do it. The function is quite low overhead for fundamental types, for objects, it will call the requisite destructor (if the element wasn't pushed to the output queue) before releasing the memory. If you've made a push call to an output port using a reference from a peek call from the input port then you can still use this function safely. The memory will be returned to the input queue and transferred to the output queue.
 
 ```cpp
    /** 
