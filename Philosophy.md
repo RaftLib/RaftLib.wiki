@@ -1,17 +1,17 @@
-###Philosophy
+### Philosophy
 Writing parallel code is hard, lets make it easy. Any hardware details 
 should be abstracted away. Lets concentrate on figuring out how to make
 the run-time handle everything that it has knowledge of, and enable the
 programmer to focus on building algorithms.
 
-###Notes
+### Notes
 This is a more technical description starting, as the title suggests, 
 from a high level and extending to a low level. I'd like this page to 
 begin linking to the lower levels of description so that programmers
 wishing to hack on RaftLib, can simply go from the high level, directly
 to the parts they're interested in. 
 
-###Hacking Rules
+### Hacking Rules
 I'll take requests, pull requests, etc. from any source. The original code is 
 mostly 3 spaces per tab, I've since moved on to 4 and am slowly migrating the 
 code. I prefer coding to the latest standard. As of right now C code is <em>c99</em>
@@ -35,7 +35,7 @@ I totally understand. If you do, however, make sure you have conditional compila
 other platforms won't be surprised when their apps stop working.
 * CI. If you have build conditions not covered under the current Travis CI yaml file, add them. 
 
-###Requirements Description (feel free to add more)
+### Requirements Description (feel free to add more)
 At it's core, we're enabling connecting compute kernels with C++ streaming
 operators, so we want something like this:
 ```cpp
