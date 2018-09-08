@@ -59,7 +59,8 @@ Which seems simple enough. Lets break down what needs to happen:
   kernel  stoch_function /** 8 input ports **/;
   kernel  print;
   //make 8 of gaussian, link then to stoc_function, stream to print
-  raft::map += gaussian >= stoch_function >> print;
+  raft::map m;
+  m += gaussian >= stoch_function >> print;
   ```
 
   we must have a function that traverses the graph to:
