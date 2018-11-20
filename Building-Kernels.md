@@ -44,6 +44,13 @@ public:
 };
 ```
 
+A variant of the kernel base class that is designed so that the programmer can specify to the
+runtime that data must be available on all input ports before activating the kernel is <tt>raft::kernel_all</tt>.
+If instead of <tt>raft::kernel</tt> the programmer extends the _all_ variant. Future versions of the 
+all kernel will be a template which will enable the kernel programmer to specify the number of input
+items for the kernel activation to wait on statically.
+
+
 There's another kernel type that can be extended that is designed for parallelizing producers or consumers, i.e. if you have an output or input that doesn't care about ordering, then you can extend <tt>raft::parallel_k</tt> in order to let the scheduler know that it can add input ports at will (dynamically), without disrupting the output flow of data, or the correctness of the application. Below is an example of extending the parallel_k class. This is one of the very cool things about the RaftLib framework, the graph isn't static. It is continually monitored, and performance improved while it executes. 
 
 ```cpp
