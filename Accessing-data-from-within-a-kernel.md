@@ -181,3 +181,36 @@ If you're done with the data on the input stream, either because you've peaked i
     */
    void recycle( const std::size_t range = 1 )
 ```
+
+## Checking capacity on ports
+Sometimes it is necessary to see if a port would block when attempting to allocate or push,
+there are several helper functions that will enable the programmer to check before calling
+blocking functions. These functions are:
+### Size
+```cpp
+   /**
+    * size - returns the current size of this FIFO
+    * @return  std::size_t
+    */
+   virtual std::size_t size() = 0;
+```
+### Space_Avail
+```cpp
+   /**
+    * space_avail - convenience function to get the current
+    * space available in the FIFO, could otherwise be calculated
+    * by taking the capacity() - size().
+    * @return std::size_t
+    */
+   virtual std::size_t space_avail() = 0;
+```
+
+### Capacity
+```cpp
+   /**
+    * capacity - returns the set maximum capacity of the 
+    * FIFO.
+    * @return std::size_t
+    */
+   virtual std::size_t capacity() = 0;
+```
