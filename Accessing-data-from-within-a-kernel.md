@@ -19,7 +19,7 @@ The zero copy methods generally consist of allocates and sends. If you call allo
    template < class T > T& allocate();
    template < class T > T& allocate( Args&&... params );
 ```
-Analog to these two there are the <tt>allocate_s</tt> methods which are slightly different. Instead of returning a reference to the allocated memory, they return an object. To access the memory returned via the <tt>allocate_s</tt> call the user must de-reference the object. The advantage of using this allocate function is brevity. As the object created exists the scope it exists in, it is released to the downstream port. 
+Analog to these two there are the <tt>allocate_s</tt> methods which are slightly different. Instead of returning a reference to the allocated memory, they return an object. To access the memory returned via the <tt>allocate_s</tt> call the user must de-reference the object. The advantage of using this allocate function is brevity. As the object created exists the scope it exists in, it is released to the downstream port. Link to info on auto-release objects [link](https://github.com/RaftLib/RaftLib/wiki/Auto-release-objects). 
 
 ```cpp
    /**
@@ -129,7 +129,7 @@ When designing RaftLib, I knew I wanted a zero copy return as well. The only way
    template< class T > T& peek( raft::signal *signal = nullptr );
 ```
 
-There is also a peek_range function which enables the user to access multiple items from the incoming stream while keeping them "valid" if they so choose. 
+There is also a peek_range function which enables the user to access multiple items from the incoming stream while keeping them "valid" if they so choose. Link to info on the auto-release object returned [link](https://github.com/RaftLib/RaftLib/wiki/Auto-release-objects). 
 
 ```cpp
    /**
