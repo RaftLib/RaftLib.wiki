@@ -122,7 +122,10 @@ When designing RaftLib, I knew I wanted a zero copy return as well. The only way
     * peek - returns a reference to the head of the
     * queue.  unpeek() must be called after this to 
     * tell the runtime that the reference is no longer
-    * being used.  
+    * being used. This function will block on an empty
+    * queue, so a call to size() should be done prior 
+    * to calling this function if the user wishes non-blocking
+    * behavior. 
     * @param   signal - raft::signal, default: nullptr
     * @return T&
     */
