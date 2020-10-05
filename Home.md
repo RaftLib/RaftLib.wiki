@@ -8,6 +8,7 @@ This page is intentionally left sparse. The point of the wiki is not to bore you
 * [Building kernels](https://github.com/jonathan-beard/RaftLib/wiki/Building-Kernels)
 * [Accessing data from within a kernel](https://github.com/jonathan-beard/RaftLib/wiki/Accessing-data-from-within-a-kernel)
 * [Linking compute kernels](https://github.com/jonathan-beard/RaftLib/wiki/Linking-Kernels)
+* [Generating pictures of RaftLib Kernels](https://github.com/RaftLib/RaftLib/wiki/Generating-Pictures-of-RaftLib-Graphs)
 * Multi-node RaftLib
 * Signaling
 
