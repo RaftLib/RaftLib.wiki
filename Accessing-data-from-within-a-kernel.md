@@ -217,3 +217,27 @@ blocking functions. These functions are:
     */
    virtual std::size_t capacity() = 0;
 ```
+## Choosing between ports
+Often the programmer wants to select amongst a set of incoming ports
+to pop data from the ports only with data or just the first port that
+has data. To facilitate this type of transaction, RaftLib implements
+a **select** statement. 
+
+```cpp
+/**
+ * within a kernel, e.g., within the run function, the programmer
+ * wishes to select amongst several input ports, the return value 
+ * is a raft::select_t object which is described in the text containing both the
+ * count of available input data elements and the port on which those
+ * elements can be found.
+ */
+auto ret_val = raft::select::in( input, "x_1", "x_2", "x_3" );
+```
+
+The _select\_t type returned by **raft::select::in** contains a 
+count (as the first element), and a **std::reference** to the 
+FIFO object that contains those elements. The **raft::select::in**
+function randomly returns a full port, keeping the programmer from
+having to ensure they keep track of which port the data came from 
+(in most cases) given the function itself provides a relatively
+uniform return. 
