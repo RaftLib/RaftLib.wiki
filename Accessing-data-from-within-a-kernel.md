@@ -241,3 +241,26 @@ function randomly returns a full port, keeping the programmer from
 having to ensure they keep track of which port the data came from 
 (in most cases) given the function itself provides a relatively
 uniform return. 
+
+When accessing **ret\_val** the programmer (as an example) could
+do the following:
+```cpp
+/**
+ * check ret_val.first for the length, if greater than zero, 
+ * proceed.
+ */
+if( ret_val.first > 0 )
+{
+   type_t x;
+   /** 
+    * don't forget the "get()" that must be added on 
+    * the second element of the raft::select_t object
+    * since it is a reference_wrapper we must do so until
+    * we get a dot overload, which hopefully will be soon
+    * for this. Doesn't necessarily need a pop, any port
+    * operation for input will do.
+    */
+   ret_val.second.get().pop( x );
+   output[ "y_1" ].push( x ); 
+}
+```
